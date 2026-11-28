@@ -1,0 +1,59 @@
+PUTTING THE NEW SITE ON GODADDY (lisahaasdesign.com) — the manual option
+========================================================================
+
+(The recommended route is GitHub Pages: see PUBLISHING-SETUP.txt. Use this
+file if you'd rather keep hosting the site on GoDaddy and upload by hand.)
+
+The new site is plain files, so it goes on any ordinary web hosting.
+These steps are for GoDaddy's usual Linux/cPanel hosting. (If your GoDaddy
+plan is "Website Builder" rather than web hosting with cPanel, the steps
+differ — say so and we will adjust.)
+
+BEFORE YOU START — keep the old photos online
+---------------------------------------------
+  The new galleries still display the 1,896 photos that live in the
+  old site's folder  Lisa_Haas_Design_and_paint/  on your hosting.
+  DO NOT delete that folder. Only the old redirect page index.html at the
+  top level gets replaced by the new index.html.
+
+STEP 1 — make a backup of the current site
+-------------------------------------------
+  1. Sign in at godaddy.com > My Products > Web Hosting > Manage.
+  2. Open cPanel Admin > File Manager > public_html.
+  3. Select all, click Compress, choose Zip, save it as backup-old-site.zip.
+     Download that zip to your Mac and keep it.
+
+STEP 2 — upload the new site
+----------------------------
+  1. Still in File Manager, inside public_html, click Upload and choose
+     lisahaasdesign-new.zip (the zip of this folder).
+  2. Go back to File Manager, right-click the uploaded zip > Extract,
+     extracting into public_html.
+  3. Check that index.html, gallery.html, css/, js/ and images/ now sit
+     DIRECTLY inside public_html (not inside a sub-folder called
+     lisahaasdesign-new). If they are in a sub-folder, open it, select all,
+     Move to /public_html, then delete the empty sub-folder.
+  4. If asked to overwrite index.html, say yes (that is the old redirect).
+  5. Delete the uploaded zip from the server when done.
+
+STEP 3 — look
+-------------
+  Open https://lisahaasdesign.com in a private/incognito window.
+  If you still see the old page, wait a minute and reload; browsers cache.
+
+LATER UPDATES (after adding photos or editing words)
+----------------------------------------------------
+  Upload only what changed, into the same places:
+    new photos      images/<gallery>/  and  images/<gallery>/thumbs/
+    photo list      js/photos.js
+    words/links     js/content.js
+    old-site list   js/legacy-photos.js
+  An FTP program (Cyberduck, FileZilla, Transmit…) makes this a drag-and-
+  drop: GoDaddy's cPanel > FTP Accounts shows the login details.
+
+MOVING THE OLD PHOTOS INTO THE NEW SITE (optional, later)
+---------------------------------------------------------
+  Right now the old photos are "borrowed" from the old folder on your host.
+  At some point we can copy them into images/<gallery>/ so everything is
+  in one tidy place and the old folder can be removed. That is a one-time
+  job we can do together.

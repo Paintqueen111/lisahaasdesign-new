@@ -1,0 +1,127 @@
+PUBLISHING: HOW EDITS GET ONLINE AUTOMATICALLY
+==============================================
+
+THE IDEA
+--------
+  The site is a folder of plain files. We keep a copy of that folder in a free
+  GitHub "repository" (think: a folder in the cloud that remembers every
+  version). GitHub Pages hosts the site straight from that folder, free, with
+  HTTPS. Your domain lisahaasdesign.com stays at GoDaddy and simply points at it.
+
+  Once set up, the loop is:
+     edit in admin.html  ->  press Save/Publish  ->  live in about a minute
+  Nothing to upload by hand, and every version is kept, so nothing is ever lost.
+
+  Setup is a one-time job of about 30 minutes. Do it with Claude on the call
+  if you like; the steps below are the whole thing.
+
+STEP 1 - GitHub account (5 min)
+-------------------------------
+  1. Go to github.com and Sign up (free). Use your normal email.
+  2. Pick a user name you don't mind being public, e.g. lisahaasdesign.
+     Your preview address will be  https://<username>.github.io/<repository>/
+
+STEP 2 - Make the repository (2 min)
+------------------------------------
+  1. Signed in, click the + at the top right > New repository.
+  2. Repository name:  lisahaasdesign      Public (needed for free hosting).
+  3. Leave everything else unticked. Click Create repository.
+
+STEP 3 - Put the site folder in it (10 min, GitHub Desktop)
+-----------------------------------------------------------
+  The first upload is big (and later, the photos are big), so use GitHub's
+  free Mac app for the heavy lifting:
+  1. Download GitHub Desktop from desktop.github.com and sign in.
+  2. File > Add Local Repository > Choose the  lisahaasdesign-new  folder on
+     your Desktop. It will say it isn't a repository yet: click "create a
+     repository here", keep the name, click Create Repository.
+  3. Bottom-left: type a summary like "First version of the new site",
+     click Commit to main.
+  4. Click Publish repository. Untick "Keep this code private".
+     Repository name: lisahaasdesign. Publish.
+  Done: the folder is now on GitHub. GitHub Desktop stays useful for big
+  batches of photos: Commit, then Push.
+
+STEP 4 - Turn on hosting (2 min)
+--------------------------------
+  On github.com open the repository > Settings > Pages.
+  Under "Build and deployment": Source = Deploy from a branch;
+  Branch = main, folder = / (root). Save.
+  A minute or two later the site is live at
+     https://<username>.github.io/lisahaasdesign/
+  (The editor's "Turn on hosting" button does the same thing once the token
+  from Step 5 is in place.)
+
+STEP 5 - A key so the editor can save to GitHub (5 min)
+-------------------------------------------------------
+  1. github.com > your photo (top right) > Settings > Developer settings
+     (bottom of the left column) > Personal access tokens > Fine-grained tokens
+     > Generate new token.
+  2. Token name: Site editor.   Expiration: 1 year (or No expiration).
+  3. Repository access: "Only select repositories" > lisahaasdesign.
+  4. Permissions > Repository permissions:
+        Contents  = Read and write      (required)
+        Pages     = Read and write      (lets the editor turn on hosting)
+     Everything else stays "No access".
+  5. Generate token, then COPY it - GitHub shows it only once.
+  6. Open admin.html > Settings > Publishing with GitHub. Fill in your user
+     name, the repository name (lisahaasdesign), branch main, paste the token,
+     and the published address. Save settings, then Test connection.
+  The token lives only in that browser on that computer. Anyone using your
+  unlocked Mac could publish to the site with it, so treat it like a key.
+  "Forget token" removes it.
+
+HOW SAVING WORKS AFTER THAT
+---------------------------
+  With the site folder connected (Chrome on your Mac):
+     Save     = writes to the folder on your Desktop (instant, offline is fine)
+     Publish  = sends everything that changed in the folder to GitHub -> live
+  Without a folder (any browser, any computer, even an iPad):
+     open https://<username>.github.io/lisahaasdesign/admin.html
+     Save     = goes straight to GitHub -> live in about a minute
+  Big batches of new photos (hundreds): drop them in with the editor or in
+  Finder, run "Update photo lists.command" if you used Finder, then push with
+  GitHub Desktop - faster than the Publish button for very large uploads.
+
+STEP 6 - Bring the old photos home (10 min, before switching the domain)
+-------------------------------------------------------------------------
+  Today the galleries still borrow 1,896 photos from the old site's folder on
+  GoDaddy. Before lisahaasdesign.com points at GitHub, those must become real
+  files in the new folder, or they would vanish:
+  1. Double-click "Download old photos.command" (needs internet; a few minutes).
+     It fills images/<gallery>/ with the photos and thumbnails, adds them to
+     the lists, keeps the Team captions, and stops using the old copies.
+  2. Open index.html to check, then push with GitHub Desktop (Commit, Push).
+
+STEP 7 - Point lisahaasdesign.com at the new site (10 min + waiting)
+--------------------------------------------------------------------
+  Only after Step 6, and when you're happy with the new site.
+  1. In the repository: Settings > Pages > Custom domain: lisahaasdesign.com
+     > Save. (GitHub adds a file called CNAME to the folder; pull it in GitHub
+     Desktop so your Desktop copy has it too, or just leave it to GitHub.)
+  2. GoDaddy > My Products > Domains > lisahaasdesign.com > DNS. Replace the
+     existing "A" record(s) for @ with these four A records, Name @ :
+        185.199.108.153
+        185.199.109.153
+        185.199.110.153
+        185.199.111.153
+     and set the "www" CNAME record to:  <username>.github.io
+     Leave MX / email records exactly as they are.
+  3. Wait (minutes to a few hours). Back in GitHub Settings > Pages, when the
+     DNS check passes, tick "Enforce HTTPS".
+  4. Your GoDaddy web-hosting plan is then no longer needed for the site (the
+     domain itself stays at GoDaddy). Keep the old-site backup zip you made.
+
+NOTES FOR CLAUDE
+----------------
+  The editor's "Add note" saves notes.json in the folder and offers "Copy notes
+  for Claude". Paste the copied text into the chat, or just say "read my
+  notes" once the repository is public: Claude can read notes.json straight
+  from GitHub and see the live site.
+
+IF YOU'D RATHER KEEP GODADDY HOSTING
+------------------------------------
+  Everything above also works with GoDaddy as the host: you would upload the
+  folder with GoDaddy's File Manager as in GODADDY-UPLOAD.txt, and re-upload
+  changed files after editing. It is more manual than GitHub Pages and the
+  Publish button can't reach GoDaddy, which is why GitHub is recommended.

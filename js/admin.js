@@ -1,0 +1,840 @@
+/* ============================================================
+   Site editor — admin.html
+   Edits the site's content files (js/content.js, js/photos.js,
+   js/captions.js, js/legacy-photos.js, notes.json) and photos.
+   Saves either straight into the site folder on this Mac
+   (File System Access API: Chrome, Edge, Brave, Arc) or into a
+   GitHub repository (which GitHub Pages publishes).
+   ============================================================ */
+(function () {
+  "use strict";
+
+  /* ---------------- state ---------------- */
+  var st = {
+    dir: null,                 // FileSystemDirectoryHandle for the site folder
+    gh: { owner: "", repo: "", branch: "main", siteUrl: "" },
+    token: "",
+    site: null, photos: null, legacy: null, captions: null, notes: [],
+    dirty: {},                 // path -> { text } | { blob } | { del: true }
+    blobUrls: {},              // path -> object URL for not-yet-saved images
+    slug: null,                // gallery shown in the Photos tab
+    selected: null,            // { slug, kind: 'local'|'legacy', index }
+    noteMode: false, pendingRef: null,
+    previewPage: "index", previewSlug: "",
+    busy: false
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var preview = $("preview");
+  var MAX_SIDE = 2000, THUMB_SIDE = 700;
+  var IMG_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
+
+  /* ---------------- small helpers ---------------- */
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else if (k === "html") e.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  var toastTimer;
+  function toast(msg, isErr) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false; t.className = "toast" + (isErr ? " err" : "");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, isErr ? 7000 : 3200);
+  }
+  function log(msg) {
+    var l = $("publishLog"); l.hidden = false; l.textContent += (l.textContent ? "\n" : "") + msg; l.scrollTop = l.scrollHeight;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function getPath(obj, path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, obj); }
+  function setPath(obj, path, value) {
+    var parts = path.split("."), o = obj;
+    for (var i = 0; i < parts.length - 1; i++) { if (o[parts[i]] == null) o[parts[i]] = /^\d+$/.test(parts[i + 1]) ? [] : {}; o = o[parts[i]]; }
+    o[parts[parts.length - 1]] = value;
+  }
+  function slugify(s) { return String(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "gallery"; }
+  function safeFileName(name) {
+    var base = name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "photo";
+    return base;
+  }
+  function catIndex(slug) { var i = -1; (st.site.categories || []).forEach(function (c, j) { if (c.slug === slug) i = j; }); return i; }
+  function catFor(slug) { var i = catIndex(slug); return i >= 0 ? st.site.categories[i] : null; }
+  function allSlugs() {
+    var out = (st.site.categories || []).map(function (c) { return c.slug; });
+    Object.keys(st.photos || {}).forEach(function (s) { if (out.indexOf(s) < 0 && (st.photos[s] || []).length) out.push(s); });
+    Object.keys((st.legacy && st.legacy.sets) || {}).forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
+    return out;
+  }
+  function titleFor(slug) { var c = catFor(slug); return c ? c.title : slug.replace(/[-_]+/g, " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); }); }
+  function legacyUrl(set, name, size) {
+    var base = set.base || (st.legacy.base + set.page + "_files/");
+    return encodeURI(base + "Media/" + name + "/" + (size === "full" ? name + ".jpg" : size + ".jpg"));
+  }
+  function localUrl(slug, file, thumb) {
+    var p = "images/" + slug + "/" + (thumb ? "thumbs/" : "") + file;
+    if (st.blobUrls[p]) return st.blobUrls[p];
+    if (st.dir || !st.gh.siteUrl) return p;
+    return st.gh.siteUrl.replace(/\/?$/, "/") + p;
+  }
+  function markDirty(path, entry) { st.dirty[path] = entry; updateStatus(); }
+  function dirtyCount() { return Object.keys(st.dirty).length; }
+  function updateStatus() {
+    var n = dirtyCount(), s = $("status");
+    var canSave = !!(st.dir || (st.gh.owner && st.gh.repo && st.token));
+    if (!canSave) { s.textContent = n ? n + " unsaved — choose where to save in Settings" : "Preview only — choose where to save in Settings"; s.className = "status" + (n ? " dirty" : ""); }
+    else if (n) { s.textContent = n + (n === 1 ? " unsaved change" : " unsaved changes"); s.className = "status dirty"; }
+    else { s.textContent = "All saved"; s.className = "status ok"; }
+    $("saveBtn").disabled = !(n && canSave) || st.busy;
+    $("publishBtn").hidden = !(st.dir && st.gh.owner && st.gh.repo && st.token);
+  }
+  window.addEventListener("beforeunload", function (e) { if (dirtyCount()) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ---------------- serializers (what gets written to the files) ---------------- */
+  function stripPrivate(o) {
+    if (Array.isArray(o)) return o.map(stripPrivate);
+    if (o && typeof o === "object") { var r = {}; Object.keys(o).forEach(function (k) { if (k[0] !== "_") r[k] = stripPrivate(o[k]); }); return r; }
+    return o;
+  }
+  function serContent() {
+    return "// LISA HAAS DESIGN & PAINT — SITE CONTENT\n// Edited with admin.html (the site editor). You can also edit it by hand:\n// change only the text between quotes and keep the commas.\n" +
+      "window.SITE = " + JSON.stringify(stripPrivate(st.site), null, 2) + ";\n";
+  }
+  function serPhotos() {
+    var out = ["// AUTO-GENERATED by the site editor (or 'Update photo lists.command') — one line per photo.", "window.PHOTOS = {"];
+    Object.keys(st.photos).forEach(function (slug) {
+      out.push("  " + JSON.stringify(slug) + ": [");
+      (st.photos[slug] || []).forEach(function (f) { out.push("    " + JSON.stringify(typeof f === "string" ? f : f.f) + ","); });
+      out.push("  ],");
+    });
+    out.push("};", "");
+    return out.join("\n");
+  }
+  function serCaptions() {
+    var out = ["// Captions: one line per photo,  \"gallery/filename.jpg\": \"Caption\",", "window.CAPTIONS = {"];
+    Object.keys(st.captions).forEach(function (k) { if (st.captions[k]) out.push("  " + JSON.stringify(k) + ": " + JSON.stringify(st.captions[k]) + ","); });
+    out.push("};", "");
+    return out.join("\n");
+  }
+  function serLegacy() {
+    var out = ["// Photos that still live on the OLD (iWeb) site. One line per photo; delete a line to remove a photo.", "window.LEGACY = {", "  base: " + JSON.stringify(st.legacy.base || "") + ",", "  sets: {"];
+    Object.keys(st.legacy.sets).forEach(function (slug) {
+      var set = st.legacy.sets[slug];
+      out.push("    " + JSON.stringify(slug) + ": { " + (set.base ? "base: " + JSON.stringify(set.base) : "page: " + JSON.stringify(set.page)) + ", photos: [");
+      (set.photos || []).forEach(function (p) {
+        if (typeof p === "string") out.push("      " + JSON.stringify(p) + ",");
+        else out.push("      { f: " + JSON.stringify(p.f) + (p.c ? ", c: " + JSON.stringify(p.c) : "") + " },");
+      });
+      out.push("    ]},");
+    });
+    out.push("  }", "};", "");
+    return out.join("\n");
+  }
+  function touchContent() { markDirty("js/content.js", { text: serContent }); }
+  function touchPhotos() { markDirty("js/photos.js", { text: serPhotos }); }
+  function touchCaptions() { markDirty("js/captions.js", { text: serCaptions }); }
+  function touchLegacy() { markDirty("js/legacy-photos.js", { text: serLegacy }); }
+  function touchNotes() { markDirty("notes.json", { text: function () { return JSON.stringify(st.notes, null, 2) + "\n"; } }); try { localStorage.setItem("lhd-notes", JSON.stringify(st.notes)); } catch (e) {} }
+
+  /* ---------------- loading data ---------------- */
+  function evalData(code) {
+    var w = {};
+    try { new Function("window", code)(w); } catch (e) { throw new Error("Could not read a content file: " + e.message); }
+    return w;
+  }
+  function useGlobals() {
+    st.site = clone(window.SITE || {});
+    st.photos = clone(window.PHOTOS || {});
+    st.legacy = clone(window.LEGACY || { base: "", sets: {} });
+    st.captions = clone(window.CAPTIONS || {});
+    try { st.notes = JSON.parse(localStorage.getItem("lhd-notes") || "[]"); } catch (e) { st.notes = []; }
+  }
+  function applyLoaded(files) {
+    var w = evalData(files["js/content.js"] + "\n" + files["js/photos.js"] + "\n" + files["js/captions.js"] + "\n" + (files["js/legacy-photos.js"] || ""));
+    st.site = w.SITE || {}; st.photos = w.PHOTOS || {}; st.legacy = w.LEGACY || { base: "", sets: {} }; st.captions = w.CAPTIONS || {};
+    if (files["notes.json"]) { try { st.notes = JSON.parse(files["notes.json"]); } catch (e) {} }
+    st.dirty = {}; st.blobUrls = {};
+  }
+  async function loadFromDir() {
+    var names = ["js/content.js", "js/photos.js", "js/captions.js", "js/legacy-photos.js", "notes.json"];
+    var files = {};
+    for (var i = 0; i < names.length; i++) {
+      try { files[names[i]] = await fsReadText(names[i]); } catch (e) { files[names[i]] = names[i] === "notes.json" ? "" : (names[i] === "js/legacy-photos.js" ? "" : null); }
+    }
+    if (files["js/content.js"] == null) throw new Error("That folder doesn't look like the site: js/content.js is missing.");
+    files["js/photos.js"] = files["js/photos.js"] || "window.PHOTOS={};";
+    files["js/captions.js"] = files["js/captions.js"] || "window.CAPTIONS={};";
+    applyLoaded(files);
+  }
+  async function loadFromGitHub() {
+    var names = ["js/content.js", "js/photos.js", "js/captions.js", "js/legacy-photos.js", "notes.json"];
+    var files = {};
+    for (var i = 0; i < names.length; i++) {
+      try { files[names[i]] = await ghReadText(names[i]); } catch (e) { if (names[i] === "js/content.js") throw e; files[names[i]] = ""; }
+    }
+    files["js/photos.js"] = files["js/photos.js"] || "window.PHOTOS={};";
+    files["js/captions.js"] = files["js/captions.js"] || "window.CAPTIONS={};";
+    applyLoaded(files);
+  }
+
+  /* ---------------- File System Access (site folder on this Mac) ---------------- */
+  var idb = {
+    open: function () { return new Promise(function (res, rej) { var r = indexedDB.open("lhd-editor", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); },
+    get: async function (k) { var db = await idb.open(); return new Promise(function (res) { var t = db.transaction("kv").objectStore("kv").get(k); t.onsuccess = function () { res(t.result); }; t.onerror = function () { res(null); }; }); },
+    set: async function (k, v) { var db = await idb.open(); return new Promise(function (res) { var t = db.transaction("kv", "readwrite").objectStore("kv").put(v, k); t.onsuccess = function () { res(true); }; t.onerror = function () { res(false); }; }); }
+  };
+  async function fsDir(path, create) {
+    var parts = path.split("/").filter(Boolean), d = st.dir;
+    for (var i = 0; i < parts.length; i++) d = await d.getDirectoryHandle(parts[i], { create: !!create });
+    return d;
+  }
+  async function fsReadText(path) {
+    var i = path.lastIndexOf("/"), d = i >= 0 ? await fsDir(path.slice(0, i)) : st.dir;
+    var fh = await d.getFileHandle(path.slice(i + 1));
+    return (await fh.getFile()).text();
+  }
+  async function fsWrite(path, data) {
+    var i = path.lastIndexOf("/"), d = i >= 0 ? await fsDir(path.slice(0, i), true) : st.dir;
+    var fh = await d.getFileHandle(path.slice(i + 1), { create: true });
+    var w = await fh.createWritable(); await w.write(data); await w.close();
+  }
+  async function fsDelete(path) {
+    var i = path.lastIndexOf("/"), d = i >= 0 ? await fsDir(path.slice(0, i)) : st.dir;
+    try { await d.removeEntry(path.slice(i + 1)); } catch (e) { /* already gone */ }
+  }
+  async function fsWalk(dir, prefix, out) {
+    for await (var entry of dir.values()) {
+      if (entry.name[0] === "." ) continue;
+      var p = prefix + entry.name;
+      if (entry.kind === "directory") await fsWalk(entry, p + "/", out);
+      else out.push({ path: p, handle: entry });
+    }
+    return out;
+  }
+  async function pickDir() {
+    if (!window.showDirectoryPicker) { toast("This browser can't save to a folder. Use Chrome, Edge, Brave or Arc for folder editing, or set up GitHub.", true); return; }
+    try {
+      var h = await window.showDirectoryPicker({ mode: "readwrite", id: "lhd-site" });
+      await connectDir(h, true);
+    } catch (e) { if (e.name !== "AbortError") toast(e.message, true); }
+  }
+  async function connectDir(handle, save) {
+    st.dir = handle;
+    try { await loadFromDir(); }
+    catch (e) { st.dir = null; toast(e.message, true); $("dirStatus").textContent = ""; return; }
+    if (save) await idb.set("dir", handle);
+    $("dirStatus").textContent = "Connected: " + handle.name;
+    $("setupCard").hidden = true;
+    afterLoad("Folder connected: " + handle.name);
+  }
+  async function tryReconnectDir() {
+    var h = await idb.get("dir");
+    if (!h) return false;
+    try {
+      var p = await h.queryPermission({ mode: "readwrite" });
+      if (p === "granted") { await connectDir(h, false); return true; }
+      $("dirStatus").innerHTML = "";
+      $("dirStatus").appendChild(el("button", { class: "btn primary", type: "button", text: "Reconnect " + h.name, onclick: async function () {
+        if (await h.requestPermission({ mode: "readwrite" }) === "granted") connectDir(h, false);
+      } }));
+      $("setupCard").hidden = true;
+      showTab("settings");
+      toast("Press “Reconnect " + h.name + "” to continue editing the folder.");
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------------- GitHub ---------------- */
+  function ghBase() { return "https://api.github.com/repos/" + st.gh.owner + "/" + st.gh.repo + "/"; }
+  async function gh(method, path, body, raw) {
+    var res, tries = 0;
+    for (;;) {
+      res = await fetch(path.indexOf("https://") === 0 ? path : ghBase() + path, {
+        method: method, headers: { Authorization: "Bearer " + st.token, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      if ((res.status === 403 || res.status === 429) && tries < 3) {
+        var wait = parseInt(res.headers.get("retry-after") || "0", 10) || 30;
+        log("GitHub asked us to slow down; waiting " + wait + "s…"); await sleep(wait * 1000); tries++; continue;
+      }
+      break;
+    }
+    if (!res.ok) {
+      var msg = res.status + " " + res.statusText;
+      try { var j = await res.json(); if (j.message) msg += ": " + j.message; } catch (e) {}
+      var err = new Error(msg); err.status = res.status; throw err;
+    }
+    if (res.status === 204) return null;
+    return raw ? res.text() : res.json();
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function ghReadText(path) { return gh("GET", "contents/" + encodeURIComponent(path).replace(/%2F/g, "/") + "?ref=" + encodeURIComponent(st.gh.branch), null, true); }
+  function b64(buf) {
+    var bytes = new Uint8Array(buf), s = "", CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  async function ghHead() {
+    try { var r = await gh("GET", "git/ref/heads/" + st.gh.branch); return r.object.sha; }
+    catch (e) {
+      if (e.status === 409 || e.status === 404) {
+        // empty repository: make the first commit through the contents API
+        await gh("PUT", "contents/.nojekyll", { message: "Start site", content: "", branch: st.gh.branch });
+        var r2 = await gh("GET", "git/ref/heads/" + st.gh.branch); return r2.object.sha;
+      }
+      throw e;
+    }
+  }
+  // files: [{path, text|blob|bytes, del}]  ->  one commit
+  async function ghCommit(files, message, onProgress) {
+    var head = await ghHead();
+    var headCommit = await gh("GET", "git/commits/" + head);
+    var tree = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (onProgress) onProgress(i + 1, files.length, f.path);
+      if (f.del) { tree.push({ path: f.path, mode: "100644", type: "blob", sha: null }); continue; }
+      var blob;
+      if (f.text !== undefined) blob = await gh("POST", "git/blobs", { content: f.text, encoding: "utf-8" });
+      else { var bytes = f.bytes || await f.blob.arrayBuffer(); blob = await gh("POST", "git/blobs", { content: b64(bytes), encoding: "base64" }); }
+      tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+      if (files.length > 30) await sleep(350);   // stay well under GitHub's write limits
+    }
+    var newTree = await gh("POST", "git/trees", { base_tree: headCommit.tree.sha, tree: tree });
+    var commit = await gh("POST", "git/commits", { message: message, tree: newTree.sha, parents: [head] });
+    await gh("PATCH", "git/refs/heads/" + st.gh.branch, { sha: commit.sha, force: false });
+    return commit.sha;
+  }
+  async function gitBlobSha(bytes) {
+    if (!(window.crypto && crypto.subtle)) return null;
+    var header = new TextEncoder().encode("blob " + bytes.byteLength + "\0");
+    var all = new Uint8Array(header.length + bytes.byteLength); all.set(header, 0); all.set(new Uint8Array(bytes), header.length);
+    var d = await crypto.subtle.digest("SHA-1", all);
+    return Array.prototype.map.call(new Uint8Array(d), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+  // Local folder -> GitHub: upload what differs, delete what is gone.
+  async function publishFolder() {
+    if (!st.dir) return;
+    if (dirtyCount()) { toast("Save first, then publish.", true); return; }
+    st.busy = true; updateStatus(); $("publishLog").textContent = ""; showTab("settings");
+    try {
+      log("Reading the folder…");
+      var local = await fsWalk(st.dir, "", []);
+      log(local.length + " files in the folder. Checking what GitHub already has…");
+      var head = await ghHead();
+      var remote = {}, rt = await gh("GET", "git/trees/" + head + "?recursive=1");
+      (rt.tree || []).forEach(function (t) { if (t.type === "blob") remote[t.path] = t.sha; });
+      var changes = [], keep = {};
+      for (var i = 0; i < local.length; i++) {
+        var f = local[i]; keep[f.path] = true;
+        var file = await f.handle.getFile();
+        if (file.size > 20 * 1024 * 1024) { log("Skipping " + f.path + " (over 20 MB)"); continue; }
+        var bytes = await file.arrayBuffer();
+        var sha = await gitBlobSha(bytes);
+        if (sha && remote[f.path] === sha) continue;
+        changes.push({ path: f.path, bytes: bytes });
+      }
+      Object.keys(remote).forEach(function (p) {
+        if (!keep[p] && !/^(CNAME|\.nojekyll|\.github\/)/.test(p)) changes.push({ path: p, del: true });
+      });
+      if (!changes.length) { log("Nothing to publish: GitHub already matches the folder."); toast("Already published."); return; }
+      var ups = changes.filter(function (c) { return !c.del; }).length, dels = changes.length - ups;
+      log(ups + " files to upload, " + dels + " to remove." + (ups > 300 ? " That is a lot for the web editor: expect it to take a while (about 1 file a second). For very large batches GitHub Desktop is faster." : ""));
+      var CHUNK = 120;
+      for (var c = 0; c < changes.length; c += CHUNK) {
+        var part = changes.slice(c, c + CHUNK);
+        await ghCommit(part, "Publish from site editor (" + part.length + " files)", function (n, total, p) { if (n % 10 === 0 || n === total) log("  " + (c + n) + " / " + changes.length + "  " + p); });
+      }
+      log("Published. GitHub Pages usually shows the change within a minute or two.");
+      toast("Published to GitHub.");
+    } catch (e) { log("Error: " + e.message); toast("Publish failed: " + e.message, true); }
+    finally { st.busy = false; updateStatus(); }
+  }
+
+  /* ---------------- saving ---------------- */
+  async function save() {
+    if (!dirtyCount() || st.busy) return;
+    st.busy = true; updateStatus();
+    var paths = Object.keys(st.dirty);
+    try {
+      if (st.dir) {
+        for (var i = 0; i < paths.length; i++) {
+          var d = st.dirty[paths[i]];
+          if (d.del) await fsDelete(paths[i]);
+          else if (d.text) await fsWrite(paths[i], typeof d.text === "function" ? d.text() : d.text);
+          else if (d.blob) await fsWrite(paths[i], d.blob);
+        }
+      } else if (st.gh.owner && st.gh.repo && st.token) {
+        var files = paths.map(function (p) { var d = st.dirty[p]; return d.del ? { path: p, del: true } : d.text ? { path: p, text: typeof d.text === "function" ? d.text() : d.text } : { path: p, blob: d.blob }; });
+        var what = paths.filter(function (p) { return /^images\//.test(p) && !/thumbs\//.test(p); }).length;
+        await ghCommit(files, "Site editor: " + (what ? what + " photo" + (what === 1 ? "" : "s") + " and " : "") + "content update", function (n, total, p) { $("status").textContent = "Saving " + n + " / " + total + "…"; });
+      } else { toast("Choose where to save in Settings first.", true); return; }
+      st.dirty = {};
+      Object.keys(st.blobUrls).forEach(function (p) { URL.revokeObjectURL(st.blobUrls[p]); });
+      st.blobUrls = {};
+      toast(st.dir ? "Saved to the site folder." : "Saved and published. Live in about a minute.");
+      sendRender();
+      renderAllPanels();
+    } catch (e) { toast("Save failed: " + e.message, true); }
+    finally { st.busy = false; updateStatus(); }
+  }
+
+  /* ---------------- preview bridge ---------------- */
+  function sendRender() {
+    try { preview.contentWindow.postMessage({ type: "render", site: stripPrivate(st.site), photos: st.photos, legacy: st.legacy, captions: st.captions, blobs: st.blobUrls }, "*"); } catch (e) {}
+  }
+  function go(href) { preview.src = href + (href.indexOf("?") >= 0 ? "&" : "?") + "edit=1"; }
+  window.addEventListener("message", function (e) {
+    if (e.source !== preview.contentWindow) return;
+    var m = e.data || {};
+    if (m.type === "ready") {
+      st.previewPage = m.page; st.previewSlug = m.slug || "";
+      sendRender();
+      if (st.noteMode) preview.contentWindow.postMessage({ type: "noteMode", on: true }, "*");
+      document.querySelectorAll(".pages [data-go]").forEach(function (b) { b.classList.toggle("current", b.getAttribute("data-go").indexOf(m.page === "index" ? "index" : m.page) === 0); });
+      $("goGallery").value = m.page === "gallery" ? m.slug : "";
+      if (m.page === "gallery" && m.slug && m.slug !== st.slug) { st.slug = m.slug; $("gallerySelect").value = m.slug; renderPhotos(); showTab("photos"); }
+    } else if (m.type === "edit") {
+      var cur = getPath(st.site, m.path);
+      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } }
+    } else if (m.type === "select") {
+      st.slug = m.slug; $("gallerySelect").value = m.slug;
+      st.selected = { slug: m.slug, kind: m.kind, index: localIndexFromCombined(m.slug, m.kind, m.file) };
+      renderPhotos(); showTab("photos");
+    } else if (m.type === "note") {
+      st.pendingRef = m.ref; setNoteMode(false); showTab("notes");
+      $("noteForm").hidden = false; $("noteRef").textContent = refLabel(m.ref); $("noteText").value = ""; $("noteText").focus();
+    }
+  });
+  function localIndexFromCombined(slug, kind, file) {
+    var list = kind === "local" ? (st.photos[slug] || []) : ((st.legacy.sets[slug] || {}).photos || []);
+    for (var i = 0; i < list.length; i++) { var n = typeof list[i] === "string" ? list[i] : list[i].f; if (n === file) return i; }
+    return -1;
+  }
+
+  /* ---------------- tabs ---------------- */
+  function showTab(name) {
+    document.querySelectorAll(".tabs [role=tab]").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false"); });
+    document.querySelectorAll(".tab").forEach(function (t) { t.hidden = t.getAttribute("data-tab") !== name; });
+  }
+  document.querySelectorAll(".tabs [role=tab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); }); });
+
+  /* ---------------- photos tab ---------------- */
+  function fillGallerySelects() {
+    var sel = $("gallerySelect"), goSel = $("goGallery");
+    sel.innerHTML = ""; goSel.innerHTML = '<option value="">Galleries…</option>';
+    allSlugs().forEach(function (slug) {
+      var c = catFor(slug), label = titleFor(slug) + (c && c.hidden ? " (hidden)" : "");
+      sel.appendChild(el("option", { value: slug, text: label }));
+      goSel.appendChild(el("option", { value: slug, text: label }));
+    });
+    if (!st.slug || allSlugs().indexOf(st.slug) < 0) st.slug = allSlugs()[0] || null;
+    sel.value = st.slug;
+  }
+  function photoName(p) { return typeof p === "string" ? p : p.f; }
+  function renderPhotos() {
+    var slug = st.slug; if (!slug) return;
+    var cat = catFor(slug);
+    var local = st.photos[slug] || [], set = st.legacy.sets[slug], legacy = set ? set.photos : [];
+    $("localCount").textContent = local.length ? "(" + local.length + ")" : "";
+    $("legacyCount").textContent = legacy.length ? "(" + legacy.length + ")" : "(none)";
+    $("localHint").hidden = !local.length;
+    var lg = $("localGrid"); lg.innerHTML = "";
+    if (!local.length) lg.appendChild(el("p", { class: "hint", text: "No photos of your own in this gallery yet. Drop some above." }));
+    local.forEach(function (p, i) { lg.appendChild(thumbCard(slug, "local", i, photoName(p), cat)); });
+    var gg = $("legacyGrid"); gg.innerHTML = "";
+    legacy.forEach(function (p, i) { gg.appendChild(thumbCard(slug, "legacy", i, photoName(p), cat, p)); });
+    // selection banner
+    var si = $("selectedInfo");
+    if (st.selected && st.selected.slug === slug && st.selected.index >= 0) {
+      var list = st.selected.kind === "local" ? local : legacy, name = list[st.selected.index] ? photoName(list[st.selected.index]) : "";
+      si.hidden = !name;
+      si.innerHTML = "";
+      si.appendChild(el("span", null, ["Selected: ", el("code", { text: name }), st.selected.kind === "legacy" ? " (old site)" : ""]));
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Use in slideshow", onclick: function () { addHero(slug, st.selected.kind, name); } }));
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Note", onclick: function () {
+        st.pendingRef = { kind: "photo", slug: slug, index: st.selected.index, file: name, source: st.selected.kind, page: "gallery", pageSlug: slug };
+        showTab("notes"); $("noteForm").hidden = false; $("noteRef").textContent = refLabel(st.pendingRef); $("noteText").value = ""; $("noteText").focus();
+      } }));
+    } else si.hidden = true;
+  }
+  function isCover(cat, kind, name, index) {
+    if (!cat) return false;
+    if (cat.cover) { var c = cat.cover.indexOf("/") >= 0 ? cat.cover.split("/").pop() : cat.cover; return c === name; }
+    // no explicit cover: the first photo overall is the cover
+    var hasLocal = (st.photos[cat.slug] || []).length > 0;
+    return kind === "local" ? index === 0 : (!hasLocal && index === 0);
+  }
+  function thumbCard(slug, kind, index, name, cat, raw) {
+    var src = kind === "local" ? localUrl(slug, name, true) : legacyUrl(st.legacy.sets[slug], name, "mip");
+    var img = el("img", { src: src, alt: "", loading: "lazy", draggable: "true" });
+    if (kind === "local") img.onerror = function () { img.onerror = null; img.src = localUrl(slug, name, false); };
+    var capKey = slug + "/" + name;
+    var caption = kind === "local" ? (st.captions[capKey] || "") : ((raw && typeof raw === "object" && raw.c) || st.captions[capKey] || "");
+    var cover = isCover(cat, kind, name, index);
+    var card = el("div", { class: "thumb" + (cover ? " is-cover" : "") + (st.selected && st.selected.slug === slug && st.selected.kind === kind && st.selected.index === index ? " selected" : ""), "data-index": index, "data-kind": kind }, [
+      img,
+      el("div", { class: "tools" }, [
+        el("button", { type: "button", class: "star" + (cover ? " on" : ""), title: cover ? "This is the cover tile on the home page" : "Make this the cover tile", text: "★", onclick: function () { setCover(slug, kind, name); } }),
+        el("button", { type: "button", class: "del", title: "Remove from this gallery", text: "✕", onclick: function () { removePhoto(slug, kind, index, name); } })
+      ]),
+      cover ? el("span", { class: "badge", text: "cover" }) : null,
+      el("div", { class: "name", text: name, title: name }),
+      el("input", { type: "text", placeholder: "Caption (optional)", value: caption, onchange: function (e) { setCaption(slug, kind, index, name, e.target.value); } })
+    ]);
+    img.addEventListener("click", function () { st.selected = { slug: slug, kind: kind, index: index }; renderPhotos(); preview.contentWindow.postMessage({ type: "highlight", index: kind === "local" ? index : (st.photos[slug] || []).length + index }, "*"); });
+    // drag to reorder within the same list
+    img.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", kind + ":" + index); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
+    img.addEventListener("dragend", function () { card.classList.remove("dragging"); });
+    card.addEventListener("dragover", function (e) { var d = e.dataTransfer.types.indexOf("text/plain") >= 0; if (!d) return; e.preventDefault(); var r = card.getBoundingClientRect(); var before = e.clientX < r.left + r.width / 2; card.classList.toggle("drop-before", before); card.classList.toggle("drop-after", !before); });
+    card.addEventListener("dragleave", function () { card.classList.remove("drop-before", "drop-after"); });
+    card.addEventListener("drop", function (e) {
+      var data = e.dataTransfer.getData("text/plain"); card.classList.remove("drop-before", "drop-after");
+      if (!/^(local|legacy):\d+$/.test(data)) return;
+      e.preventDefault();
+      var parts = data.split(":"), fromKind = parts[0], from = +parts[1];
+      if (fromKind !== kind || from === index) return;
+      var r = card.getBoundingClientRect(), before = e.clientX < r.left + r.width / 2;
+      var list = kind === "local" ? st.photos[slug] : st.legacy.sets[slug].photos;
+      var item = list.splice(from, 1)[0];
+      var to = index - (from < index ? 1 : 0) + (before ? 0 : 1);
+      list.splice(to, 0, item);
+      if (kind === "local") touchPhotos(); else touchLegacy();
+      st.selected = { slug: slug, kind: kind, index: to };
+      renderPhotos(); sendRender();
+    });
+    return card;
+  }
+  function setCover(slug, kind, name) {
+    var i = catIndex(slug); if (i < 0) { toast("This gallery isn't in content.js yet; add it in the Galleries tab first.", true); return; }
+    st.site.categories[i].cover = name; touchContent(); renderPhotos(); renderGalleryList(); sendRender();
+  }
+  function setCaption(slug, kind, index, name, value) {
+    value = value.trim();
+    if (kind === "legacy") {
+      var list = st.legacy.sets[slug].photos, p = list[index];
+      list[index] = value ? { f: name, c: value } : name; touchLegacy();
+    } else {
+      if (value) st.captions[slug + "/" + name] = value; else delete st.captions[slug + "/" + name];
+      touchCaptions();
+    }
+    sendRender();
+  }
+  function removePhoto(slug, kind, index, name) {
+    if (!confirm("Remove " + name + " from this gallery?" + (kind === "local" ? "\n\nThe file will be deleted from images/" + slug + "/ when you save." : ""))) return;
+    if (kind === "local") {
+      st.photos[slug].splice(index, 1); touchPhotos();
+      var full = "images/" + slug + "/" + name, th = "images/" + slug + "/thumbs/" + name;
+      [full, th].forEach(function (p) {
+        if (st.dirty[p] && (st.dirty[p].blob)) { delete st.dirty[p]; if (st.blobUrls[p]) { URL.revokeObjectURL(st.blobUrls[p]); delete st.blobUrls[p]; } }
+        else markDirty(p, { del: true });
+      });
+      delete st.captions[slug + "/" + name];
+    } else {
+      st.legacy.sets[slug].photos.splice(index, 1); touchLegacy();
+    }
+    var c = catFor(slug); if (c && c.cover === name) { delete c.cover; touchContent(); }
+    st.selected = null; renderPhotos(); sendRender(); updateStatus();
+  }
+
+  /* ---- adding photos ---- */
+  async function decode(file) {
+    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) {
+      return new Promise(function (res, rej) {
+        var url = URL.createObjectURL(file), im = new Image();
+        im.onload = function () { URL.revokeObjectURL(url); res(im); };
+        im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("This browser can't open " + file.name + (/\.heic$/i.test(file.name) ? " (HEIC). Export it as JPEG from Photos first." : "."))); };
+        im.src = url;
+      });
+    }
+  }
+  function toJpeg(img, maxSide, quality) {
+    var w = img.width || img.naturalWidth, hgt = img.height || img.naturalHeight;
+    var s = Math.min(1, maxSide / Math.max(w, hgt));
+    var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(hgt * s));
+    var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    var ctx = c.getContext("2d"); ctx.fillStyle = "#1a0a16"; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+    return new Promise(function (res) { c.toBlob(function (b) { res(b); }, "image/jpeg", quality); });
+  }
+  function uniqueName(slug, base) {
+    var taken = {};
+    (st.photos[slug] || []).forEach(function (p) { taken[photoName(p).toLowerCase()] = 1; });
+    Object.keys(st.dirty).forEach(function (p) { if (p.indexOf("images/" + slug + "/") === 0) taken[p.split("/").pop().toLowerCase()] = 1; });
+    var name = base + ".jpg", n = 2;
+    while (taken[name]) { name = base + "-" + (n++) + ".jpg"; }
+    return name;
+  }
+  async function addFiles(fileList) {
+    var slug = st.slug; if (!slug) { toast("Choose a gallery first.", true); return; }
+    var files = Array.prototype.filter.call(fileList, function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name); });
+    if (!files.length) { toast("No photos found in what you dropped.", true); return; }
+    var box = $("processing"); box.hidden = false;
+    st.photos[slug] = st.photos[slug] || [];
+    var added = 0, failed = [];
+    for (var i = 0; i < files.length; i++) {
+      box.textContent = "Preparing photo " + (i + 1) + " of " + files.length + " (" + files[i].name + ")…";
+      try {
+        var img = await decode(files[i]);
+        var full = await toJpeg(img, MAX_SIDE, 0.86), thumb = await toJpeg(img, THUMB_SIDE, 0.82);
+        if (img.close) img.close();
+        var name = uniqueName(slug, safeFileName(files[i].name));
+        var fp = "images/" + slug + "/" + name, tp = "images/" + slug + "/thumbs/" + name;
+        markDirty(fp, { blob: full }); markDirty(tp, { blob: thumb });
+        st.blobUrls[fp] = URL.createObjectURL(full); st.blobUrls[tp] = URL.createObjectURL(thumb);
+        st.photos[slug].splice(added, 0, name);   // new photos go to the top, in the order dropped
+        added++;
+      } catch (e) { failed.push(files[i].name + " — " + e.message); }
+    }
+    if (added) touchPhotos();
+    box.hidden = true;
+    if (failed.length) toast("Could not add " + failed.length + ": " + failed.join("; "), true);
+    else toast(added + (added === 1 ? " photo" : " photos") + " added. Press Save to keep them.");
+    renderPhotos(); sendRender(); renderGalleryList();
+  }
+  var dz = $("dropZone");
+  ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("over"); }); });
+  dz.addEventListener("drop", function (e) { if (e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  $("fileInput").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
+  $("gallerySelect").addEventListener("change", function (e) { st.slug = e.target.value; st.selected = null; renderPhotos(); go("gallery.html?c=" + encodeURIComponent(st.slug)); });
+
+  /* ---------------- galleries tab ---------------- */
+  function renderGalleryList() {
+    var list = $("galleryList"); list.innerHTML = "";
+    var cats = st.site.categories || [];
+    cats.forEach(function (c, i) {
+      var n = (st.photos[c.slug] || []).length + (((st.legacy.sets[c.slug] || {}).photos) || []).length;
+      var coverName = c.cover || (st.photos[c.slug] && st.photos[c.slug][0] ? photoName(st.photos[c.slug][0]) : null);
+      var coverSrc = "";
+      if (coverName) coverSrc = IMG_EXT.test(coverName) ? localUrl(c.slug, coverName, true) : (st.legacy.sets[c.slug] ? legacyUrl(st.legacy.sets[c.slug], coverName, "mip") : "");
+      else if (st.legacy.sets[c.slug] && st.legacy.sets[c.slug].photos[0]) coverSrc = legacyUrl(st.legacy.sets[c.slug], photoName(st.legacy.sets[c.slug].photos[0]), "mip");
+      var titleInput = el("input", { type: "text", value: c.title, "aria-label": "Gallery name", onchange: function (e) { c.title = e.target.value.trim() || c.title; e.target.value = c.title; touchContent(); fillGallerySelects(); sendRender(); } });
+      var item = el("div", { class: "gitem" + (c.hidden ? " hidden-cat" : ""), draggable: "true" }, [
+        el("img", { src: coverSrc, alt: "" }),
+        el("div", null, [el("div", { class: "t" }, [titleInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + " · folder images/" + c.slug + (c.hidden ? " · hidden from home page" : "") })]),
+        el("div", { class: "ctl" }, [
+          el("button", { type: "button", title: "Move up", text: "▲", onclick: function () { if (i > 0) { cats.splice(i - 1, 0, cats.splice(i, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } } }),
+          el("button", { type: "button", title: "Move down", text: "▼", onclick: function () { if (i < cats.length - 1) { cats.splice(i + 1, 0, cats.splice(i, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } } }),
+          el("button", { type: "button", title: c.hidden ? "Show on home page" : "Hide from home page", text: c.hidden ? "○" : "●", onclick: function () { c.hidden = !c.hidden; if (!c.hidden) delete c.hidden; touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } }),
+          el("button", { type: "button", title: "Open in the Photos tab", text: "↗", onclick: function () { st.slug = c.slug; $("gallerySelect").value = c.slug; renderPhotos(); showTab("photos"); go("gallery.html?c=" + encodeURIComponent(c.slug)); } }),
+          el("button", { type: "button", title: "Remove this gallery (photos stay in their folder)", text: "✕", onclick: function () {
+            if (!confirm("Remove the gallery “" + c.title + "” from the site?\n\nIts photos stay in images/" + c.slug + "/ and can be brought back by adding the gallery again with the same folder name.")) return;
+            cats.splice(i, 1); touchContent(); renderGalleryList(); fillGallerySelects(); renderPhotos(); sendRender();
+          } })
+        ])
+      ]);
+      item.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/gallery", String(i)); });
+      item.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("text/gallery") >= 0) e.preventDefault(); });
+      item.addEventListener("drop", function (e) { var from = +e.dataTransfer.getData("text/gallery"); if (isNaN(from) || from === i) return; e.preventDefault(); cats.splice(i, 0, cats.splice(from, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); });
+      list.appendChild(item);
+    });
+    // folders that exist but have no entry
+    Object.keys(st.photos).forEach(function (slug) {
+      if (catIndex(slug) >= 0 || !(st.photos[slug] || []).length) return;
+      list.appendChild(el("div", { class: "gitem" }, [el("div"), el("div", null, [el("div", { class: "t", text: titleFor(slug) }), el("div", { class: "m", text: "Folder images/" + slug + " isn't listed as a gallery yet (it shows at the end of the home page)." })]),
+        el("div", { class: "ctl" }, [el("button", { type: "button", title: "Add as a gallery", text: "+", onclick: function () { st.site.categories.push({ slug: slug, title: titleFor(slug) }); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } })])]));
+    });
+  }
+  $("newGalleryBtn").addEventListener("click", function () {
+    var title = $("newGalleryTitle").value.trim(); if (!title) return;
+    var slug = slugify(title), n = 2, base = slug;
+    while (catIndex(slug) >= 0) slug = base + "-" + (n++);
+    st.site.categories = st.site.categories || [];
+    st.site.categories.push({ slug: slug, title: title });
+    st.photos[slug] = st.photos[slug] || [];
+    touchContent(); touchPhotos();
+    $("newGalleryTitle").value = "";
+    renderGalleryList(); fillGallerySelects(); st.slug = slug; $("gallerySelect").value = slug; renderPhotos(); sendRender();
+    toast("Gallery “" + title + "” added. Drop photos into it in the Photos tab.");
+    showTab("photos"); go("gallery.html?c=" + encodeURIComponent(slug));
+  });
+  $("newGalleryTitle").addEventListener("keydown", function (e) { if (e.key === "Enter") $("newGalleryBtn").click(); });
+
+  /* ---------------- notes ---------------- */
+  var FIELD_LABELS = { intro: "Home › opening statement", introNote: "Home › line under the statement", license: "License number", galleriesNote: "Home › note above the galleries",
+    "services.heading": "Services › heading", "services.lead": "Services › introduction", "services.ratesHeading": "Services › rates heading", contactNote: "Contact › note",
+    owner: "Contact › name", area: "Contact › area", phoneCell: "Contact › cell phone", phoneHome: "Contact › home phone", fax: "Contact › fax", email: "Contact › email" };
+  function refLabel(ref) {
+    if (!ref) return "";
+    if (ref.kind === "text") {
+      if (FIELD_LABELS[ref.path]) return FIELD_LABELS[ref.path];
+      var m;
+      if ((m = /^categories\.(\d+)\.(title|blurb)$/.exec(ref.path))) { var c = (st.site.categories || [])[+m[1]]; return "Gallery “" + (c ? c.title : m[1]) + "” › " + (m[2] === "title" ? "name" : "description"); }
+      if ((m = /^services\.items\.(\d+)$/.exec(ref.path))) return "Services › list item " + (+m[1] + 1) + (ref.text ? " (“" + ref.text + "…”)" : "");
+      if ((m = /^services\.rates\.(\d+)\.(label|value|note)$/.exec(ref.path))) { var r = ((st.site.services || {}).rates || [])[+m[1]]; return "Services › rates › " + (r ? r.label : m[1]) + " › " + m[2]; }
+      if ((m = /^services\.terms\.(\d+)$/.exec(ref.path))) return "Services › terms, paragraph " + (+m[1] + 1);
+      return ref.path;
+    }
+    if (ref.kind === "photo") return "Gallery “" + titleFor(ref.slug) + "” › photo " + (ref.index + 1) + " (" + ref.file + (ref.source === "legacy" ? ", old site" : "") + ")";
+    if (ref.kind === "gallery") return "Home › gallery tile “" + titleFor(ref.slug) + "”";
+    var page = { index: "Home", gallery: "Gallery “" + titleFor(ref.pageSlug || "") + "”", services: "Services", contact: "Contact" }[ref.page] || ref.page;
+    return page + " › " + (ref.text ? "“" + ref.text + "”" : (ref.cls || ref.tag));
+  }
+  function setNoteMode(on) {
+    st.noteMode = on; $("noteBtn").classList.toggle("on", on); $("noteBanner").hidden = !on;
+    try { preview.contentWindow.postMessage({ type: "noteMode", on: on }, "*"); } catch (e) {}
+  }
+  $("noteBtn").addEventListener("click", function () { setNoteMode(!st.noteMode); if (st.noteMode) toast("Now click anything on the page."); });
+  $("noteCancel").addEventListener("click", function () { setNoteMode(false); });
+  $("noteSave").addEventListener("click", function () {
+    var text = $("noteText").value.trim(); if (!text) { $("noteText").focus(); return; }
+    st.notes.unshift({ id: Date.now().toString(36), when: new Date().toISOString(), ref: st.pendingRef, label: refLabel(st.pendingRef), text: text, done: false });
+    st.pendingRef = null; $("noteForm").hidden = true; touchNotes(); renderNotes(); toast("Note saved. Save the site to keep it with the files, or copy the notes any time.");
+  });
+  $("noteDiscard").addEventListener("click", function () { st.pendingRef = null; $("noteForm").hidden = true; });
+  function renderNotes() {
+    var list = $("noteList"); list.innerHTML = "";
+    var open = st.notes.filter(function (n) { return !n.done; }).length;
+    $("noteCount").hidden = !open; $("noteCount").textContent = open;
+    if (!st.notes.length) list.appendChild(el("p", { class: "hint", text: "No notes yet." }));
+    st.notes.forEach(function (n) {
+      list.appendChild(el("div", { class: "note" + (n.done ? " done" : "") }, [
+        el("div", { class: "ref", text: n.label || refLabel(n.ref) }),
+        el("div", { class: "txt", text: n.text }),
+        el("div", { class: "meta" }, [
+          new Date(n.when).toLocaleDateString(),
+          el("button", { type: "button", text: n.done ? "Reopen" : "Done", onclick: function () { n.done = !n.done; touchNotes(); renderNotes(); } }),
+          el("button", { type: "button", text: "Delete", onclick: function () { st.notes = st.notes.filter(function (x) { return x !== n; }); touchNotes(); renderNotes(); } })
+        ])
+      ]));
+    });
+  }
+  function notesAsText() {
+    var open = st.notes.filter(function (n) { return !n.done; });
+    if (!open.length) return "";
+    var lines = ["Notes from the site editor (" + open.length + "):"];
+    open.slice().reverse().forEach(function (n, i) { lines.push((i + 1) + ". [" + (n.label || refLabel(n.ref)) + "] " + n.text); });
+    return lines.join("\n");
+  }
+  $("copyNotes").addEventListener("click", async function () {
+    var text = notesAsText(); if (!text) { toast("No open notes to copy."); return; }
+    try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into your chat with Claude."); }
+    catch (e) { var ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied. Paste it into your chat with Claude."); }
+  });
+  $("clearDone").addEventListener("click", function () { st.notes = st.notes.filter(function (n) { return !n.done; }); touchNotes(); renderNotes(); });
+
+  /* ---------------- settings ---------------- */
+  function loadSettings() {
+    try { var s = JSON.parse(localStorage.getItem("lhd-editor") || "{}"); if (s.gh) Object.assign(st.gh, s.gh); } catch (e) {}
+    try { st.token = localStorage.getItem("lhd-editor-token") || ""; } catch (e) {}
+    $("ghOwner").value = st.gh.owner; $("ghRepo").value = st.gh.repo; $("ghBranch").value = st.gh.branch || "main"; $("ghSite").value = st.gh.siteUrl; $("ghToken").value = st.token;
+  }
+  function saveSettings() {
+    st.gh.owner = $("ghOwner").value.trim(); st.gh.repo = $("ghRepo").value.trim().replace(/\.git$/, ""); st.gh.branch = $("ghBranch").value.trim() || "main"; st.gh.siteUrl = $("ghSite").value.trim();
+    st.token = $("ghToken").value.trim();
+    try { localStorage.setItem("lhd-editor", JSON.stringify({ gh: st.gh })); if (st.token) localStorage.setItem("lhd-editor-token", st.token); else localStorage.removeItem("lhd-editor-token"); } catch (e) {}
+    $("ghModeHint").textContent = st.dir ? "A folder is connected, so Save writes to the folder and Publish sends the whole folder to GitHub." : (st.gh.owner && st.token ? "No folder connected: Save goes straight to GitHub and is live within a minute or two." : "");
+    updateStatus();
+  }
+  $("ghSave").addEventListener("click", async function () {
+    saveSettings();
+    if (!st.dir && st.gh.owner && st.gh.repo && st.token) {
+      try { await loadFromGitHub(); $("setupCard").hidden = true; afterLoad("Connected to GitHub: " + st.gh.owner + "/" + st.gh.repo); }
+      catch (e) { toast("Could not read the site from GitHub: " + e.message, true); }
+    } else toast("Settings saved.");
+  });
+  $("ghTest").addEventListener("click", async function () {
+    saveSettings(); $("ghStatus").textContent = "Testing…";
+    try { var r = await gh("GET", ""); $("ghStatus").textContent = "Connected to " + r.full_name + (r.private ? " (private)" : "") + ". Default branch: " + r.default_branch + "."; }
+    catch (e) { $("ghStatus").textContent = "Not connected: " + e.message; }
+  });
+  $("ghForget").addEventListener("click", function () { $("ghToken").value = ""; saveSettings(); toast("Token forgotten on this computer."); });
+  $("ghPages").addEventListener("click", async function () {
+    saveSettings(); $("ghStatus").textContent = "Turning on GitHub Pages…";
+    try {
+      await gh("POST", "pages", { source: { branch: st.gh.branch, path: "/" } });
+      $("ghStatus").textContent = "GitHub Pages is on. The site will appear at https://" + st.gh.owner + ".github.io/" + st.gh.repo + "/ in a few minutes.";
+      if (!$("ghSite").value) { $("ghSite").value = "https://" + st.gh.owner + ".github.io/" + st.gh.repo + "/"; saveSettings(); }
+    } catch (e) {
+      if (e.status === 409) $("ghStatus").textContent = "GitHub Pages is already on for this repository.";
+      else $("ghStatus").textContent = "Could not turn it on from here (" + e.message + "). In GitHub: Settings › Pages › Branch: " + st.gh.branch + " / (root) › Save.";
+    }
+  });
+  $("pickDir").addEventListener("click", pickDir);
+  $("publishBtn").addEventListener("click", publishFolder);
+
+  // logo
+  $("logoInput").addEventListener("change", async function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var name = "logo." + (f.name.split(".").pop().toLowerCase().replace(/jpeg/, "jpg") || "png");
+    var p = "images/site/" + name;
+    markDirty(p, { blob: f }); st.blobUrls[p] = URL.createObjectURL(f);
+    st.site.logo = p; touchContent(); $("logoPreview").src = st.blobUrls[p]; sendRender(); e.target.value = "";
+  });
+  // hero photos
+  function heroSrc(ref) {
+    if (/^(images\/|https?:)/.test(ref)) return st.blobUrls[ref] || ref;
+    var i = ref.indexOf("/"), slug = ref.slice(0, i), name = ref.slice(i + 1);
+    if (IMG_EXT.test(name)) return localUrl(slug, name, true);
+    return st.legacy.sets[slug] ? legacyUrl(st.legacy.sets[slug], name, "mip") : "";
+  }
+  function renderHero() {
+    var list = $("heroList"); list.innerHTML = "";
+    (st.site.heroPhotos || []).forEach(function (ref, i) {
+      var item = el("div", { class: "hero-item", draggable: "true" }, [el("img", { src: heroSrc(ref), alt: "" }), el("small", { text: ref }), el("button", { class: "x", type: "button", title: "Remove", text: "✕", onclick: function () { st.site.heroPhotos.splice(i, 1); touchContent(); renderHero(); sendRender(); } })]);
+      item.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/hero", String(i)); });
+      item.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("text/hero") >= 0) e.preventDefault(); });
+      item.addEventListener("drop", function (e) { var from = +e.dataTransfer.getData("text/hero"); if (isNaN(from) || from === i) return; e.preventDefault(); var a = st.site.heroPhotos; a.splice(i, 0, a.splice(from, 1)[0]); touchContent(); renderHero(); sendRender(); });
+      list.appendChild(item);
+    });
+    if (!(st.site.heroPhotos || []).length) list.appendChild(el("p", { class: "hint", text: "No slideshow photos: the statement sits on a plain plum background." }));
+  }
+  function addHero(slug, kind, name) {
+    st.site.heroPhotos = st.site.heroPhotos || [];
+    var ref = slug + "/" + name;
+    if (st.site.heroPhotos.indexOf(ref) >= 0) { toast("Already in the slideshow."); return; }
+    st.site.heroPhotos.push(ref); touchContent(); renderHero(); sendRender(); toast("Added to the home-page slideshow.");
+  }
+  // menu
+  function renderNav() {
+    var list = $("navList"); list.innerHTML = "";
+    (st.site.nav || []).forEach(function (item, i) {
+      list.appendChild(el("div", { class: "kv" }, [
+        el("input", { type: "text", value: item.label, placeholder: "Label", onchange: function (e) { item.label = e.target.value; touchContent(); sendRender(); } }),
+        el("input", { type: "text", value: item.href, placeholder: "page.html or https://…", onchange: function (e) { item.href = e.target.value.trim(); touchContent(); sendRender(); } }),
+        el("button", { class: "x", type: "button", text: "✕", title: "Remove", onclick: function () { st.site.nav.splice(i, 1); touchContent(); renderNav(); sendRender(); } })
+      ]));
+    });
+  }
+  $("navAdd").addEventListener("click", function () { st.site.nav = st.site.nav || []; st.site.nav.push({ label: "New page", href: "new-page.html" }); touchContent(); renderNav(); });
+  ["linkHouzz", "linkFacebook", "linkPress"].forEach(function (id) {
+    $(id).addEventListener("change", function (e) { st.site.links = st.site.links || {}; st.site.links[id.replace("link", "").toLowerCase()] = e.target.value.trim(); touchContent(); sendRender(); });
+  });
+
+  /* ---------------- page navigation ---------------- */
+  document.querySelectorAll(".pages [data-go]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-go")); }); });
+  $("goGallery").addEventListener("change", function (e) { if (e.target.value) { st.slug = e.target.value; $("gallerySelect").value = st.slug; renderPhotos(); go("gallery.html?c=" + encodeURIComponent(st.slug)); } });
+  $("saveBtn").addEventListener("click", save);
+  $("settingsBtn").addEventListener("click", function () { showTab("settings"); });
+  document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } });
+
+  /* ---------------- boot ---------------- */
+  function renderAllPanels() {
+    fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav();
+    $("logoPreview").src = st.blobUrls[st.site.logo] || st.site.logo || "";
+    $("linkHouzz").value = (st.site.links || {}).houzz || ""; $("linkFacebook").value = (st.site.links || {}).facebook || ""; $("linkPress").value = (st.site.links || {}).press || "";
+  }
+  function afterLoad(msg) { renderAllPanels(); sendRender(); updateStatus(); if (msg) toast(msg); }
+  async function boot() {
+    loadSettings();
+    useGlobals();
+    renderAllPanels();
+    updateStatus();
+    var connected = await tryReconnectDir();
+    if (!connected && !st.dir && st.gh.owner && st.gh.repo && st.token) {
+      try { await loadFromGitHub(); $("setupCard").hidden = true; afterLoad("Connected to GitHub: " + st.gh.owner + "/" + st.gh.repo); }
+      catch (e) { toast("Could not read the site from GitHub: " + e.message, true); showTab("settings"); }
+    } else if (!connected && !st.dir) {
+      showTab("settings");
+    }
+    saveSettings();
+    if (!window.showDirectoryPicker) $("pickDir").title = "Not available in this browser";
+  }
+  // for troubleshooting from the browser console
+  window.__LHD = { state: st, save: save, serialize: { content: serContent, photos: serPhotos, captions: serCaptions, legacy: serLegacy }, notesAsText: notesAsText, setDir: function (h) { st.dir = h; updateStatus(); } };
+  boot();
+})();

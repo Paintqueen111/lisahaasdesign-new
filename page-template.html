@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New page — Lisa Haas Design &amp; Paint</title>
+<meta name="description" content="Describe this page in one sentence for search engines.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%278%27 fill=%27%231a0a16%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2738%27 font-style=%27italic%27 text-anchor=%27middle%27 fill=%27%239fae76%27%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!--
+  HOW TO MAKE A NEW PAGE
+  1. Duplicate this file and rename it, e.g. about.html  (lowercase, no spaces).
+  2. Change the <title> and description above, and the words inside <main> below.
+  3. To put it in the menu, add a line to the nav list in js/content.js:
+       { label: "About", href: "about.html" },
+  The header, menu and footer are added automatically.
+-->
+<div class="wrap" id="header"></div>
+<main id="main" data-page="custom">
+<div class="wrap page">
+  <h1>Your page title</h1>
+  <p class="lead">A one- or two-sentence introduction in the larger serif type.</p>
+  <p>Ordinary paragraphs go here. Write as much as you like.</p>
+  <h2>A section heading</h2>
+  <ul>
+    <li>A bulleted point</li>
+    <li>Another point</li>
+  </ul>
+  <p>To show a photo on this page, put it in images/site/ and write:<br>
+  <img src="images/site/your-photo.jpg" alt="Describe the photo" style="max-width:600px;display:block;margin:16px 0"></p>
+</div>
+</main>
+<div class="wrap" id="footer"></div>
+<noscript><p style="text-align:center;padding:40px">This site needs JavaScript turned on to show the galleries.</p></noscript>
+<script src="js/content.js"></script>
+<script src="js/legacy-photos.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

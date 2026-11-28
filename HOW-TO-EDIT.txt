@@ -1,0 +1,78 @@
+LISA HAAS DESIGN & PAINT — HOW TO EDIT THE WEBSITE
+=====================================================
+
+START HERE: THE EDITOR
+----------------------
+  Open  admin.html  in Chrome (also Edge, Brave or Arc; Safari can look but
+  can't save to a folder). First time: Settings tab > "Choose site folder…"
+  and pick this folder, lisahaasdesign-new. Chrome asks once per visit
+  whether the page may edit the folder: allow it.
+
+  LEFT  = the real site. Anything with a faint dashed outline can be clicked
+          and typed into: the opening statement, gallery names and
+          descriptions, services and rates, contact details.
+  RIGHT = the panel:
+     Photos     drop photos in (they're resized automatically), drag to
+                reorder, star = cover tile on the home page, x = remove,
+                caption box under each photo. Click a photo to select it.
+     Galleries  rename, reorder (drag or arrows), hide from the home page,
+                add a new gallery, remove one (its photos stay in the folder).
+     Notes      notes for Claude (see below).
+     Settings   logo, home-page slideshow photos, menu, outside links,
+                where edits are saved, publishing.
+  TOP   = Home / Galleries / Services / Contact to switch page;
+          Save (or Cmd-S) writes your changes; Publish sends them online.
+
+  Nothing goes anywhere until you press Save. The editor warns you if you
+  try to close it with unsaved changes.
+
+SENDING NOTES TO CLAUDE
+-----------------------
+  1. Press "Add note" at the top. The page gets an amber bar.
+  2. Click the thing you mean: a paragraph, a photo, a gallery tile.
+  3. Type what should change and press Save note.
+  Each note records exactly what you clicked, e.g.
+     [Gallery "Murals, Realism & Kids" › photo 14 (img-7454.jpg)] rotate this
+  4. Notes tab > "Copy notes for Claude", then paste into the chat.
+  Notes are also saved in notes.json with the site, so Claude can read them
+  from GitHub once publishing is set up. Mark notes Done as they're handled.
+
+GETTING EDITS ONLINE
+--------------------
+  See PUBLISHING-SETUP.txt (one-time setup, then Save/Publish = live).
+  Until that's set up, the site is only on your Mac (double-click index.html
+  to see it), or you can upload the folder to GoDaddy as in GODADDY-UPLOAD.txt.
+
+WHAT IS IN THIS FOLDER
+----------------------
+  index.html                 home page           gallery.html   all galleries
+  services.html              services & rates    contact.html   contact
+  admin.html                 THE EDITOR
+  page-template.html         copy this to make a brand-new page
+  Update photo lists.command bulk tool: after copying lots of photos into the
+                             images/ folders in Finder (converts HEIC,
+                             shrinks, makes thumbnails, updates the list;
+                             never changes the order you set in the editor)
+  Download old photos.command one-time: copies the 1,896 old-site photos in
+  css/                       styles (style.css = site, admin.css = editor)
+  js/content.js              all words, links, galleries (the editor edits it;
+                             you can also edit by hand with care)
+  js/photos.js               your photo lists (auto-written, don't hand-edit)
+  js/captions.js             captions          js/legacy-photos.js  old-site photos
+  js/site.js, js/admin.js    the machinery
+  images/<gallery>/          one folder per gallery; thumbs/ inside each
+  images/site/               logo and photos for text pages
+  notes.json                 your notes for Claude
+
+ADDING A PAGE
+-------------
+  Duplicate page-template.html, rename it (about.html), open it in a text
+  editor and follow the notes inside. Then Settings > Menu > Add menu item
+  in the editor to link it.
+
+EDITING FILES BY HAND (optional)
+--------------------------------
+  Use TextEdit in plain-text mode (TextEdit > Settings > New Document > Plain
+  text; turn off Smart Quotes under Edit > Substitutions). Curly quotes break
+  .js files. If a page goes blank after a hand edit, undo the last change.
+  The editor is safer: it writes these files for you.

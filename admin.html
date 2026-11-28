@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site editor — Lisa Haas Design &amp; Paint</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%278%27 fill=%27%239fae76%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2738%27 font-style=%27italic%27 text-anchor=%27middle%27 fill=%27%231a0a16%27%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span class="brand-name">Site editor</span>
+    <span class="brand-sub">lisahaasdesign.com</span>
+  </div>
+  <nav class="pages" aria-label="Page to edit">
+    <button type="button" data-go="index.html">Home</button>
+    <select id="goGallery" aria-label="Open a gallery"><option value="">Galleries…</option></select>
+    <button type="button" data-go="services.html">Services</button>
+    <button type="button" data-go="contact.html">Contact</button>
+  </nav>
+  <div class="actions">
+    <span id="status" class="status">Loading…</span>
+    <button type="button" id="noteBtn" class="btn ghost" title="Click something on the page, then write a note for Claude">Add note</button>
+    <button type="button" id="saveBtn" class="btn primary" disabled>Save</button>
+    <button type="button" id="publishBtn" class="btn" hidden>Publish</button>
+    <button type="button" id="settingsBtn" class="btn ghost icon" aria-label="Settings" title="Settings">&#9881;</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <section class="preview-wrap">
+    <div id="noteBanner" class="note-banner" hidden>Click anything on the page to attach a note to it. <button type="button" id="noteCancel">Cancel</button></div>
+    <iframe id="preview" title="Site preview" src="index.html?edit=1"></iframe>
+  </section>
+
+  <aside class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="photos" aria-selected="true">Photos</button>
+      <button role="tab" data-tab="galleries">Galleries</button>
+      <button role="tab" data-tab="notes">Notes <span id="noteCount" class="count" hidden></span></button>
+      <button role="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- ========== PHOTOS ========== -->
+    <div class="tab" data-tab="photos">
+      <div class="row">
+        <select id="gallerySelect" aria-label="Gallery"></select>
+      </div>
+      <div id="dropZone" class="drop">
+        <strong>Drop photos here</strong> or
+        <label class="link">choose files<input type="file" id="fileInput" accept="image/*" multiple hidden></label>
+        <small>JPG, PNG or HEIC straight from your phone are fine. They are resized for the web automatically.</small>
+      </div>
+      <div id="processing" class="processing" hidden></div>
+      <div id="selectedInfo" class="selected-info" hidden></div>
+      <h3 class="sub">Your photos <span id="localCount" class="muted"></span></h3>
+      <p class="hint" id="localHint">Drag to reorder. Click the star to make a photo the gallery's cover tile.</p>
+      <div id="localGrid" class="thumbs"></div>
+      <h3 class="sub">From the old site <span id="legacyCount" class="muted"></span></h3>
+      <p class="hint">These still load from the current site at lisahaasdesign.com. Remove any you don't want; they can be brought in as real files later.</p>
+      <div id="legacyGrid" class="thumbs"></div>
+    </div>
+
+    <!-- ========== GALLERIES ========== -->
+    <div class="tab" data-tab="galleries" hidden>
+      <p class="hint">The order here is the order on the home page. Hidden galleries are reachable from the menu or a link but don't show on the home page wall.</p>
+      <div id="galleryList" class="glist"></div>
+      <div class="row gap">
+        <input type="text" id="newGalleryTitle" placeholder="New gallery name, e.g. Client Projects">
+        <button type="button" id="newGalleryBtn" class="btn">Add</button>
+      </div>
+    </div>
+
+    <!-- ========== NOTES ========== -->
+    <div class="tab" data-tab="notes" hidden>
+      <div id="noteForm" class="note-form" hidden>
+        <div class="ref" id="noteRef"></div>
+        <textarea id="noteText" rows="3" placeholder="What should change here?"></textarea>
+        <div class="row gap">
+          <button type="button" id="noteSave" class="btn primary">Save note</button>
+          <button type="button" id="noteDiscard" class="btn ghost">Discard</button>
+        </div>
+      </div>
+      <p class="hint">Use <b>Add note</b> at the top, click anything on the page, and describe the change. Each note remembers exactly what you clicked, so Claude knows where to look.</p>
+      <div class="row gap">
+        <button type="button" id="copyNotes" class="btn">Copy notes for Claude</button>
+        <button type="button" id="clearDone" class="btn ghost">Remove done notes</button>
+      </div>
+      <div id="noteList" class="notes"></div>
+    </div>
+
+    <!-- ========== SETTINGS ========== -->
+    <div class="tab" data-tab="settings" hidden>
+      <div id="setupCard" class="card">
+        <h3>Where should edits be saved?</h3>
+        <p>Pick one to start. You can set up both later: the folder for working on this Mac, GitHub for publishing.</p>
+      </div>
+
+      <h3 class="sub">Site folder on this Mac</h3>
+      <p class="hint">Works in Chrome, Edge, Brave or Arc (Safari can't yet let a web page save files). Choose the <b>lisahaasdesign-new</b> folder.</p>
+      <div class="row gap">
+        <button type="button" id="pickDir" class="btn">Choose site folder…</button>
+        <span id="dirStatus" class="muted"></span>
+      </div>
+
+      <h3 class="sub">Publishing with GitHub</h3>
+      <p class="hint">Edits are saved to a GitHub repository, which also hosts the site and keeps every version. See <b>PUBLISHING-SETUP.txt</b> for the one-time setup.</p>
+      <label>GitHub user name <input type="text" id="ghOwner" autocomplete="off" placeholder="e.g. lisahaas"></label>
+      <label>Repository name <input type="text" id="ghRepo" autocomplete="off" placeholder="e.g. lisahaasdesign"></label>
+      <label>Branch <input type="text" id="ghBranch" autocomplete="off" value="main"></label>
+      <label>Access token <input type="password" id="ghToken" autocomplete="off" placeholder="paste the token GitHub gave you"></label>
+      <label>Published site address <input type="url" id="ghSite" autocomplete="off" placeholder="https://lisahaas.github.io/lisahaasdesign/"></label>
+      <div class="row gap">
+        <button type="button" id="ghSave" class="btn">Save settings</button>
+        <button type="button" id="ghTest" class="btn ghost">Test connection</button>
+        <button type="button" id="ghForget" class="btn ghost">Forget token</button>
+      </div>
+      <p id="ghStatus" class="muted"></p>
+      <div class="row gap">
+        <button type="button" id="ghPages" class="btn ghost">Turn on hosting (GitHub Pages)</button>
+      </div>
+      <p class="hint" id="ghModeHint"></p>
+
+      <h3 class="sub">Logo</h3>
+      <div class="row gap">
+        <img id="logoPreview" alt="" class="logo-preview">
+        <label class="btn">Replace logo…<input type="file" id="logoInput" accept="image/*" hidden></label>
+      </div>
+
+      <h3 class="sub">Home-page slideshow photos</h3>
+      <p class="hint">Select a photo in the Photos tab and press "Use in slideshow". Drag to reorder.</p>
+      <div id="heroList" class="hero-list"></div>
+
+      <h3 class="sub">Menu</h3>
+      <div id="navList" class="kv-list"></div>
+      <button type="button" id="navAdd" class="btn ghost">Add menu item</button>
+
+      <h3 class="sub">Outside links</h3>
+      <label>Houzz reviews <input type="url" id="linkHouzz"></label>
+      <label>Facebook <input type="url" id="linkFacebook"></label>
+      <label>Press page <input type="url" id="linkPress"></label>
+
+      <h3 class="sub">Advanced</h3>
+      <div id="publishLog" class="log" hidden></div>
+    </div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- current site data (used until a folder or GitHub connection is chosen) -->
+<script src="js/content.js"></script>
+<script src="js/legacy-photos.js"></script>
+<script src="js/photos.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

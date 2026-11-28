@@ -1,0 +1,533 @@
+/* ============================================================
+   Lisa Haas Design & Paint — page builder
+   You should not need to edit this file. Words, links and
+   galleries live in content.js; photo lists in photos.js and
+   legacy-photos.js (old-site photos); captions in captions.js.
+   When opened with ?edit=1 inside admin.html, the page becomes
+   editable and talks to the editor with postMessage.
+   ============================================================ */
+(function () {
+  "use strict";
+  var EDIT = /[?&]edit=1/.test(location.search) && window.parent !== window;
+  var S, L, P, C;
+  var IMG_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
+  var noteMode = false;
+  var lbKeyHandler = null;
+
+  function loadGlobals() {
+    S = window.SITE || {};
+    L = window.LEGACY || { base: "", sets: {} };
+    P = window.PHOTOS || {};
+    C = window.CAPTIONS || {};
+  }
+
+  /* ---------- helpers ---------- */
+  function editHref(href) {
+    if (!EDIT || !href || /^(https?:|mailto:|tel:|#|javascript:)/i.test(href) || /[?&]edit=1/.test(href)) return href;
+    var hash = "", q = href;
+    var hi = href.indexOf("#");
+    if (hi >= 0) { hash = href.slice(hi); q = href.slice(0, hi); }
+    return q + (q.indexOf("?") >= 0 ? "&" : "?") + "edit=1" + hash;
+  }
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") el.className = attrs[k];
+      else if (k === "html") el.innerHTML = attrs[k];
+      else if (k === "text") el.textContent = attrs[k];
+      else if (k === "href") el.setAttribute("href", editHref(attrs[k]));
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) el.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function param(name) {
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
+    if (m) return decodeURIComponent(m[1].replace(/\+/g, " "));
+    var hsh = location.hash.replace(/^#/, "");
+    return name === "c" ? hsh : "";
+  }
+  function pageName() { return (location.pathname.split("/").pop() || "index.html").toLowerCase(); }
+  function post(msg) { if (EDIT) { try { window.parent.postMessage(msg, "*"); } catch (e) {} } }
+  // In the editor, photos that are not saved yet are shown from memory.
+  function u(path) { return (window.__BLOBS__ && window.__BLOBS__[path]) || path; }
+
+  // Make an element editable in the editor. path = where the text lives in content.js.
+  function editable(el, path, opts) {
+    if (!EDIT || !path) return el;
+    opts = opts || {};
+    el.setAttribute("data-edit", path);
+    el.setAttribute("title", "Click to edit");
+    try { el.contentEditable = "plaintext-only"; if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; }
+    catch (e) { el.contentEditable = "true"; }
+    el.spellcheck = true;
+    if (el.classList.contains("placeholder") && opts.placeholder) {
+      el.addEventListener("focus", function () { if (el.classList.contains("placeholder")) { el.textContent = ""; el.classList.remove("placeholder"); } });
+    }
+    el.addEventListener("input", function () { post({ type: "edit", path: path, value: el.innerText.replace(/ /g, " ").trim() }); });
+    el.addEventListener("blur", function () {
+      if (!el.innerText.trim() && opts.placeholder) { el.textContent = opts.placeholder; el.classList.add("placeholder"); }
+    });
+    if (opts.single) el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+    el.addEventListener("click", function (e) { if (el.closest("a")) e.preventDefault(); });
+    return el;
+  }
+  function textOrPlaceholder(value, placeholder) {
+    return (value && value.trim()) ? { text: value, cls: "" } : { text: EDIT ? placeholder : "", cls: EDIT ? "placeholder" : "" };
+  }
+
+  /* ---------- photo sources ---------- */
+  function legacyUrl(set, name, size) {
+    var base = set.base || (L.base + set.page + "_files/");
+    var file = size === "full" ? name + ".jpg" : size + ".jpg";
+    return encodeURI(base + "Media/" + name + "/" + file);
+  }
+  // Returns [{full, grid, fallback, caption, src}] for a gallery: your own files first, then old-site photos.
+  function photosFor(slug) {
+    var out = [];
+    (P[slug] || []).forEach(function (p, i) {
+      var file = typeof p === "string" ? p : p.f;
+      if (!file || !IMG_EXT.test(file)) return;
+      out.push({
+        kind: "local", slug: slug, file: file, index: i,
+        full: u("images/" + slug + "/" + file),
+        grid: u("images/" + slug + "/thumbs/" + file),
+        fallback: u("images/" + slug + "/" + file),
+        caption: (typeof p === "object" && p.c) || C[slug + "/" + file] || ""
+      });
+    });
+    var set = L.sets && L.sets[slug];
+    if (set) (set.photos || []).forEach(function (p, i) {
+      var name = typeof p === "string" ? p : p.f;
+      if (!name) return;
+      out.push({
+        kind: "legacy", slug: slug, file: name, index: i,
+        full: legacyUrl(set, name, "full"),
+        grid: legacyUrl(set, name, "mip"),
+        fallback: legacyUrl(set, name, "full"),
+        caption: (typeof p === "object" && p.c) || C[slug + "/" + name] || ""
+      });
+    });
+    return out;
+  }
+  // "slug/NAME" (old-site photo), "images/..." or "http..." -> a usable URL
+  function resolveRef(ref, size) {
+    if (!ref) return "";
+    if (/^(images\/|https?:|data:|blob:)/i.test(ref)) return u(ref);
+    var i = ref.indexOf("/");
+    if (i < 0) return ref;
+    var slug = ref.slice(0, i), name = ref.slice(i + 1);
+    var set = L.sets && L.sets[slug];
+    if (set && !IMG_EXT.test(name)) return legacyUrl(set, name, size || "full");
+    if (IMG_EXT.test(name)) return u("images/" + slug + "/" + (size === "full" ? "" : "thumbs/") + name);
+    return ref;
+  }
+  function coverFor(cat) {
+    if (cat.cover) {
+      var ref = cat.cover.indexOf("/") >= 0 ? cat.cover : cat.slug + "/" + cat.cover;
+      return { src: resolveRef(ref, "mip"), fallback: resolveRef(ref, "full") };
+    }
+    var ph = photosFor(cat.slug)[0];
+    return ph ? { src: ph.grid, fallback: ph.fallback } : { src: "", fallback: "" };
+  }
+  function categories() {
+    var list = (S.categories || []).slice();
+    list.forEach(function (c, i) { c._i = i; });
+    // Folders in images/ that are not in content.js still get a gallery.
+    Object.keys(P).forEach(function (slug) {
+      if (!list.some(function (c) { return c.slug === slug; }) && (P[slug] || []).length) {
+        list.push({ slug: slug, _i: -1, title: slug.replace(/[-_]+/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); }) });
+      }
+    });
+    return list;
+  }
+  function visibleCategories() { return categories().filter(function (c) { return !c.hidden; }); }
+
+  /* ---------- shared chrome ---------- */
+  function renderHeader(mount) {
+    var current = pageName() + (location.search || "").replace(/[?&]edit=1/, "").replace(/^&/, "?");
+    var nav = h("nav", { class: "site-nav", id: "site-nav", "aria-label": "Site" });
+    (S.nav || []).forEach(function (item) {
+      var a = h("a", { href: item.href, text: item.label });
+      var isCurrent = item.href === current || (item.href === "index.html" && current === "index.html");
+      if (isCurrent) a.setAttribute("aria-current", "page");
+      if (/^https?:/i.test(item.href)) { a.target = "_blank"; a.rel = "noopener"; }
+      nav.appendChild(a);
+    });
+    var toggle = h("button", { class: "nav-toggle", "aria-expanded": "false", "aria-controls": "site-nav", text: "Menu",
+      onclick: function () { var open = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", open ? "true" : "false"); } });
+    var header = h("header", { class: "site-header" }, [
+      h("a", { class: "brand", href: "index.html", "aria-label": S.name + " home" }, [h("img", { src: u(S.logo), alt: S.name })]),
+      toggle, nav
+    ]);
+    mount.appendChild(header);
+  }
+  function renderFooter(mount) {
+    var year = new Date().getFullYear();
+    var footer = h("footer", { class: "site-footer" }, [
+      h("div", { class: "foot-grid" }, [
+        h("div", null, [
+          h("div", { class: "foot-name", text: S.name }),
+          h("div", { class: "foot-aka", text: S.aka }),
+          h("p", { text: S.area }),
+          h("p", { text: "Licensed, bonded and insured. " + S.license })
+        ]),
+        h("div", null, [
+          h("p", null, [h("a", { href: "tel:" + (S.phoneCell || "").replace(/\D/g, ""), text: S.phoneCell })]),
+          h("p", null, [h("a", { href: "mailto:" + S.email, text: S.email })]),
+          h("p", null, [h("a", { href: "contact.html", text: "Contact page" })])
+        ]),
+        h("div", null, [
+          S.links && S.links.houzz ? h("p", null, [h("a", { href: S.links.houzz, target: "_blank", rel: "noopener", text: "Reviews on Houzz" })]) : null,
+          S.links && S.links.facebook ? h("p", null, [h("a", { href: S.links.facebook, target: "_blank", rel: "noopener", text: "Facebook" })]) : null,
+          S.links && S.links.press ? h("p", null, [h("a", { href: S.links.press, target: "_blank", rel: "noopener", text: "Press" })]) : null
+        ])
+      ]),
+      h("p", { class: "foot-fine", text: "© " + year + " " + S.owner + ". All photographs are of our own work." })
+    ]);
+    mount.appendChild(footer);
+  }
+
+  /* ---------- home ---------- */
+  function renderHome(root) {
+    var cats = visibleCategories();
+    var masthead = h("div", { class: "masthead" }, [h("img", { src: u(S.logo), alt: S.name })]);
+    var slides = h("div", { class: "hero-slides", "aria-hidden": "true" });
+    var heroRefs = (S.heroPhotos || []).map(function (r) { return resolveRef(r, "full"); }).filter(Boolean);
+    heroRefs.forEach(function (src, i) {
+      var img = h("img", { src: src, alt: "" });
+      if (i === 0) img.className = "on";
+      slides.appendChild(img);
+    });
+    var note = textOrPlaceholder(S.introNote, "Short line under the statement");
+    var hero = h("section", { class: "hero" }, [
+      slides,
+      h("div", null, [
+        editable(h("p", { class: "statement", text: S.intro }), "intro"),
+        h("p", { class: "statement-note" }, [
+          editable(h("span", { class: note.cls, text: note.text }), "introNote", { single: true, placeholder: "Short line under the statement" }),
+          " ", editable(h("b", { text: S.license || "" }), "license", { single: true })
+        ])
+      ])
+    ]);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (heroRefs.length > 1 && !reduce) {
+      var idx = 0, imgs = slides.children;
+      var t = setInterval(function () {
+        if (!document.body.contains(slides)) { clearInterval(t); return; }
+        imgs[idx].classList.remove("on");
+        idx = (idx + 1) % imgs.length;
+        imgs[idx].classList.add("on");
+      }, 6000);
+    }
+    var intro = h("div", { class: "wall-intro center", id: "galleries" }, [
+      h("h2", { text: "Galleries" }),
+      editable(h("p", { class: "measure", text: S.galleriesNote }), "galleriesNote")
+    ]);
+    var wall = h("div", { class: "wall" });
+    cats.forEach(function (cat) {
+      var cover = coverFor(cat);
+      var n = photosFor(cat.slug).length;
+      var img = h("img", { src: cover.src, alt: "", loading: "lazy" });
+      if (cover.fallback && cover.fallback !== cover.src) img.onerror = function () { img.onerror = null; img.src = cover.fallback; };
+      wall.appendChild(h("a", { class: "tile", href: "gallery.html?c=" + encodeURIComponent(cat.slug), "data-slug": cat.slug }, [
+        img,
+        h("span", { class: "tile-title" }, [cat.title, h("span", { class: "tile-count", text: n ? n + (n === 1 ? " photo" : " photos") : (EDIT ? "no photos yet" : "") })])
+      ]));
+    });
+    root.appendChild(masthead);
+    root.appendChild(hero);
+    root.appendChild(h("div", { class: "wrap" }, [intro, wall]));
+  }
+
+  /* ---------- gallery ---------- */
+  function renderGallery(root) {
+    var slug = param("c");
+    var cats = categories();
+    var cat = null;
+    cats.forEach(function (c) { if (c.slug === slug) cat = c; });
+    var wrap = h("div", { class: "wrap" });
+    root.appendChild(wrap);
+    if (!cat) {
+      document.title = "Galleries — " + S.name;
+      wrap.appendChild(h("div", { class: "gallery-head" }, [h("div", null, [h("h1", { text: "Galleries" })])]));
+      var wall = h("div", { class: "wall" });
+      visibleCategories().forEach(function (c) {
+        var cover = coverFor(c);
+        wall.appendChild(h("a", { class: "tile", href: "gallery.html?c=" + encodeURIComponent(c.slug) }, [
+          h("img", { src: cover.src, alt: "", loading: "lazy" }),
+          h("span", { class: "tile-title" }, [c.title])
+        ]));
+      });
+      wrap.appendChild(wall);
+      return;
+    }
+    var photos = photosFor(slug);
+    document.title = cat.title + " — " + S.name;
+    var base = cat._i >= 0 ? "categories." + cat._i + "." : null;
+
+    var playBtn = h("button", { class: "btn", type: "button" }, [
+      h("span", { html: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l11 6-11 6z"/></svg>' }), "Play slideshow"
+    ]);
+    var blurb = textOrPlaceholder(cat.blurb, "Click to add a short description for this gallery");
+    var head = h("div", { class: "gallery-head" }, [
+      h("div", null, [
+        editable(h("h1", { text: cat.title }), base && base + "title", { single: true }),
+        h("div", { class: "meta", text: photos.length ? photos.length + (photos.length === 1 ? " photo" : " photos") : "" }),
+        (cat.blurb || EDIT) && base ? editable(h("p", { class: "blurb " + blurb.cls, text: blurb.text }), base + "blurb", { placeholder: "Click to add a short description for this gallery" }) : (cat.blurb ? h("p", { class: "blurb", text: cat.blurb }) : null)
+      ]),
+      photos.length ? playBtn : null
+    ]);
+    wrap.appendChild(head);
+
+    if (!photos.length) {
+      wrap.appendChild(h("div", { class: "empty", html:
+        "<p>No photos in this gallery yet.</p><p>" + (EDIT ? "Use the Photos panel on the right to add some." : "Drop photos into the folder <code>images/" + esc(slug) + "/</code>, then save in the editor or double-click <code>Update photo lists.command</code>.") + "</p>" }));
+    } else {
+      var grid = h("div", { class: "masonry" });
+      photos.forEach(function (ph, i) {
+        var img = h("img", { src: ph.grid, alt: ph.caption || (cat.title + " " + (i + 1)), loading: "lazy", decoding: "async" });
+        if (ph.fallback && ph.fallback !== ph.grid) img.onerror = function () { img.onerror = null; img.src = ph.fallback; };
+        var fig = h("figure", { "data-photo": i, "data-file": ph.file, "data-kind": ph.kind }, [
+          h("button", { type: "button", "aria-label": "Open photo " + (i + 1) + " of " + photos.length, title: EDIT ? ph.file : null,
+            onclick: function () { if (EDIT) post({ type: "select", slug: slug, index: i, kind: ph.kind, file: ph.file }); else openLightbox(i); } }, [img]),
+          ph.caption ? h("figcaption", { text: ph.caption }) : null
+        ]);
+        grid.appendChild(fig);
+      });
+      wrap.appendChild(grid);
+    }
+
+    var vis = visibleCategories();
+    var vi = -1; vis.forEach(function (c, i) { if (c.slug === slug) vi = i; });
+    if (vi >= 0 && vis.length > 1) {
+      var prev = vis[(vi - 1 + vis.length) % vis.length], next = vis[(vi + 1) % vis.length];
+      wrap.appendChild(h("div", { class: "gallery-foot" }, [
+        h("a", { href: "gallery.html?c=" + encodeURIComponent(prev.slug) }, [h("span", { text: "Previous gallery" }), "← " + prev.title]),
+        h("a", { href: "index.html#galleries" }, [h("span", { text: "All" }), "Galleries"]),
+        h("a", { href: "gallery.html?c=" + encodeURIComponent(next.slug), style: "text-align:right" }, [h("span", { text: "Next gallery" }), next.title + " →"])
+      ]));
+    } else {
+      wrap.appendChild(h("div", { class: "gallery-foot" }, [h("a", { href: "index.html#galleries" }, [h("span", { text: "All" }), "Galleries"])]));
+    }
+
+    /* ----- lightbox ----- */
+    var lb, view, count, cap, playing = false, timer = null, cur = 0;
+    var ICON = {
+      prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+      next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+      close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'
+    };
+    function buildLightbox() {
+      view = h("img", { class: "view", alt: "" });
+      count = h("div", { class: "lb-count" });
+      cap = h("div", { class: "lb-caption" });
+      var playB = h("button", { class: "lb-btn lb-play", type: "button", "aria-label": "Play slideshow", html: ICON.play, onclick: function () { togglePlay(); } });
+      lb = h("div", { class: "lightbox", role: "dialog", "aria-modal": "true", "aria-label": cat.title + " slideshow" }, [
+        view,
+        h("button", { class: "lb-btn lb-prev", type: "button", "aria-label": "Previous photo", html: ICON.prev, onclick: function () { show(cur - 1, true); } }),
+        h("button", { class: "lb-btn lb-next", type: "button", "aria-label": "Next photo", html: ICON.next, onclick: function () { show(cur + 1, true); } }),
+        h("button", { class: "lb-btn lb-close", type: "button", "aria-label": "Close", html: ICON.close, onclick: closeLightbox }),
+        playB, count,
+        h("div", { class: "lb-bar" }, [cap])
+      ]);
+      lb.playB = playB;
+      lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });
+      var sx = null;
+      lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener("touchend", function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx; sx = null;
+        if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1), true);
+      });
+      document.body.appendChild(lb);
+    }
+    function preload(i) { var p = photos[(i + photos.length) % photos.length]; if (p) { var im = new Image(); im.src = p.full; } }
+    function show(i, manual) {
+      cur = (i + photos.length) % photos.length;
+      var ph = photos[cur];
+      view.src = ph.full;
+      view.alt = ph.caption || (cat.title + " photo " + (cur + 1));
+      count.textContent = (cur + 1) + " / " + photos.length;
+      cap.textContent = ph.caption || "";
+      preload(cur + 1); preload(cur - 1);
+      if (manual && playing) restartTimer();
+    }
+    function restartTimer() { clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, 4000); }
+    function togglePlay(force) {
+      playing = typeof force === "boolean" ? force : !playing;
+      lb.playB.innerHTML = playing ? ICON.pause : ICON.play;
+      lb.playB.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+      if (playing) restartTimer(); else clearInterval(timer);
+    }
+    function openLightbox(i, autoplay) {
+      if (!lb) buildLightbox();
+      lb.classList.add("open");
+      document.body.classList.add("no-scroll");
+      show(i);
+      togglePlay(!!autoplay);
+      lb.querySelector(".lb-close").focus();
+    }
+    function closeLightbox() {
+      togglePlay(false);
+      lb.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+    }
+    if (lbKeyHandler) document.removeEventListener("keydown", lbKeyHandler);
+    lbKeyHandler = function (e) {
+      if (!lb || !lb.classList.contains("open")) return;
+      if (e.key === "ArrowRight") show(cur + 1, true);
+      else if (e.key === "ArrowLeft") show(cur - 1, true);
+      else if (e.key === "Escape") closeLightbox();
+      else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    };
+    document.addEventListener("keydown", lbKeyHandler);
+    playBtn.addEventListener("click", function () { openLightbox(0, true); });
+  }
+
+  /* ---------- services ---------- */
+  function renderServices(root) {
+    var sv = S.services || {};
+    document.title = "Services & rates — " + S.name;
+    var page = h("div", { class: "wrap page" }, [
+      editable(h("h1", { text: sv.heading || "What we do" }), "services.heading", { single: true }),
+      editable(h("p", { class: "lead", text: sv.lead || "" }), "services.lead"),
+      h("ul", { class: "measure" }, (sv.items || []).map(function (t, i) { return editable(h("li", { text: t }), "services.items." + i); })),
+      editable(h("h2", { text: sv.ratesHeading || "Rates and terms" }), "services.ratesHeading", { single: true }),
+      h("dl", { class: "rates" }, (sv.rates || []).map(function (r, i) {
+        var note = textOrPlaceholder(r.note, "Add a note");
+        return h("div", null, [
+          editable(h("dt", { text: r.label }), "services.rates." + i + ".label", { single: true }),
+          h("dd", null, [
+            editable(h("div", { class: "value", text: r.value }), "services.rates." + i + ".value", { single: true }),
+            (r.note || EDIT) ? editable(h("div", { class: "note " + note.cls, text: note.text }), "services.rates." + i + ".note", { placeholder: "Add a note" }) : null
+          ])
+        ]);
+      })),
+      h("div", { class: "terms" }, (sv.terms || []).map(function (t, i) { return editable(h("p", { text: t }), "services.terms." + i); }))
+    ]);
+    root.appendChild(page);
+  }
+
+  /* ---------- contact ---------- */
+  function renderContact(root) {
+    document.title = "Contact — " + S.name;
+    function line(label, text, href, path) {
+      var a = href ? h("a", { href: href, text: text }) : h("b", { text: text });
+      return h("div", null, [h("span", { text: label }), editable(a, path, { single: true })]);
+    }
+    var page = h("div", { class: "wrap page" }, [
+      h("h1", { text: "Contact us" }),
+      h("p", { class: "lead" }, [editable(h("span", { text: S.owner }), "owner", { single: true }), ", ", editable(h("span", { text: S.area }), "area", { single: true })]),
+      h("div", { class: "contact-grid" }, [
+        h("div", { class: "contact-lines" }, [
+          (S.phoneCell || EDIT) ? line("Cell", S.phoneCell || "", "tel:" + (S.phoneCell || "").replace(/\D/g, ""), "phoneCell") : null,
+          (S.phoneHome || EDIT) ? line("Home", S.phoneHome || "", "tel:" + (S.phoneHome || "").replace(/\D/g, ""), "phoneHome") : null,
+          (S.fax || EDIT) ? line("Fax", S.fax || "", null, "fax") : null,
+          (S.email || EDIT) ? line("Email", S.email || "", "mailto:" + S.email, "email") : null
+        ]),
+        h("div", { class: "contact-note" }, [
+          editable(h("p", { text: S.contactNote || "" }), "contactNote"),
+          h("p", { text: "Licensed, bonded and insured. " + (S.license || "") }),
+          S.links && S.links.houzz ? h("p", null, [h("a", { href: S.links.houzz, target: "_blank", rel: "noopener", text: "Read our reviews on Houzz" })]) : null
+        ])
+      ])
+    ]);
+    root.appendChild(page);
+  }
+
+  /* ---------- editor bridge ---------- */
+  function currentPage() {
+    var main = document.getElementById("main");
+    var kind = (main && main.getAttribute("data-page")) || pageName().replace(".html", "");
+    return { page: kind, slug: kind === "gallery" ? param("c") : "" };
+  }
+  function refFor(target) {
+    var ed = target.closest("[data-edit]");
+    if (ed) return { kind: "text", path: ed.getAttribute("data-edit"), text: ed.innerText.slice(0, 60) };
+    var fig = target.closest("figure[data-photo]");
+    if (fig) return { kind: "photo", slug: param("c"), index: +fig.getAttribute("data-photo"), file: fig.getAttribute("data-file"), source: fig.getAttribute("data-kind") };
+    var tile = target.closest(".tile[data-slug]");
+    if (tile) return { kind: "gallery", slug: tile.getAttribute("data-slug") };
+    var txt = (target.innerText || target.alt || target.getAttribute("aria-label") || "").trim().slice(0, 60);
+    return { kind: "element", tag: target.tagName.toLowerCase(), text: txt, cls: target.className && String(target.className).split(" ")[0] };
+  }
+  function setupEditBridge() {
+    if (!EDIT) return;
+    var style = document.createElement("style");
+    style.textContent =
+      "[data-edit]{outline:1px dashed rgba(159,174,118,.45);outline-offset:3px;border-radius:2px;cursor:text;min-width:1em;display:inline-block;min-height:1em}" +
+      "p[data-edit],h1[data-edit],h2[data-edit],li[data-edit],dt[data-edit],div[data-edit]{display:block}" +
+      "[data-edit]:hover{outline-color:#9fae76}[data-edit]:focus{outline:2px solid #9fae76;background:rgba(159,174,118,.08)}" +
+      ".placeholder{opacity:.5;font-style:italic}" +
+      "body.note-mode *{cursor:crosshair!important}body.note-mode .masonry figure:hover,body.note-mode .tile:hover,body.note-mode [data-edit]:hover{outline:3px solid #c89b4a!important;outline-offset:2px}" +
+      "body.note-mode [data-edit]{pointer-events:auto}";
+    document.head.appendChild(style);
+    document.addEventListener("click", function (e) {
+      if (!noteMode) return;
+      e.preventDefault(); e.stopPropagation();
+      var ref = refFor(e.target);
+      ref.page = currentPage().page; ref.pageSlug = currentPage().slug;
+      post({ type: "note", ref: ref });
+    }, true);
+    window.addEventListener("message", function (e) {
+      var m = e.data || {};
+      if (m.type === "render") {
+        if (m.site) window.SITE = m.site;
+        if (m.photos) window.PHOTOS = m.photos;
+        if (m.legacy) window.LEGACY = m.legacy;
+        if (m.captions) window.CAPTIONS = m.captions;
+        window.__BLOBS__ = m.blobs || {};
+        build();
+      } else if (m.type === "noteMode") {
+        noteMode = !!m.on;
+        document.body.classList.toggle("note-mode", noteMode);
+        document.querySelectorAll("[data-edit]").forEach(function (el) { el.contentEditable = noteMode ? "false" : (el.getAttribute("data-ce") || "true"); });
+      } else if (m.type === "highlight") {
+        document.querySelectorAll("figure.selected").forEach(function (f) { f.classList.remove("selected"); });
+        var f = document.querySelector('figure[data-photo="' + m.index + '"]');
+        if (f) { f.classList.add("selected"); f.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      }
+    });
+    window.addEventListener("beforeunload", function () { post({ type: "leaving" }); });
+  }
+
+  /* ---------- boot ---------- */
+  function build() {
+    loadGlobals();
+    var head = document.getElementById("header");
+    var main = document.getElementById("main");
+    var foot = document.getElementById("footer");
+    var old = document.querySelector(".lightbox"); if (old) old.parentNode.removeChild(old);
+    document.body.classList.remove("no-scroll");
+    if (head) { head.innerHTML = ""; renderHeader(head); }
+    if (main) {
+      var kind = main.getAttribute("data-page") || pageName().replace(".html", "");
+      if (kind === "index" || kind === "home" || kind === "gallery" || kind === "services" || kind === "contact") main.innerHTML = "";
+      if (kind === "index" || kind === "home") renderHome(main);
+      else if (kind === "gallery") renderGallery(main);
+      else if (kind === "services") renderServices(main);
+      else if (kind === "contact") renderContact(main);
+      /* any other page: its HTML is written directly in the file */
+    }
+    if (foot) { foot.innerHTML = ""; renderFooter(foot); }
+    if (EDIT) {
+      document.querySelectorAll("[data-edit]").forEach(function (el) { el.setAttribute("data-ce", el.contentEditable); });
+      var style = document.getElementById("edit-select-style");
+      if (!style) { style = document.createElement("style"); style.id = "edit-select-style"; style.textContent = "figure.selected button{outline:3px solid #9fae76;outline-offset:2px}"; document.head.appendChild(style); }
+    }
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    setupEditBridge();
+    build();
+    var cp = currentPage();
+    post({ type: "ready", page: cp.page, slug: cp.slug, href: location.href });
+  });
+})();

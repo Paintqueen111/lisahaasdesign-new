@@ -1,0 +1,2 @@
+Put the logo and any photos used on text pages here (e.g. logo.png).
+This folder is NOT a gallery.
