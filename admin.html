@@ -23,6 +23,7 @@
     <button type="button" data-go="index.html">Home</button>
     <select id="goGallery" aria-label="Open a gallery"><option value="">Galleries…</option></select>
     <button type="button" data-go="services.html">Services</button>
+    <button type="button" data-go="press.html">Press</button>
     <button type="button" data-go="reviews.html">Reviews</button>
     <button type="button" data-go="contact.html">Contact</button>
   </nav>
@@ -135,14 +136,20 @@
         <label class="btn">Replace logo…<input type="file" id="logoInput" accept="image/*" hidden></label>
       </div>
 
-      <h3 class="sub">Home-page slideshow photos</h3>
-      <p class="hint">Select a photo in the Photos tab and press "Use in slideshow". Drag to reorder.</p>
+      <h3 class="sub">Home-page slideshow</h3>
+      <p class="hint">Drop photos here to add them (they're resized for you and kept in images/site/slideshow). Drag to change the order, ✕ to remove. You can also pick any gallery photo in the Photos tab and press "Use in slideshow".</p>
+      <div id="heroDrop" class="drop small"><strong>Drop slideshow photos here</strong> or <label class="link">choose files<input type="file" id="heroInput" accept="image/*" multiple hidden></label></div>
       <div id="heroList" class="hero-list"></div>
 
       <h3 class="sub">Reviews page</h3>
       <p class="hint">Click a review's words on the Reviews page to paste or edit them. Here you can add, hide, reorder or remove reviews. Hidden reviews stay saved but don't show on the site.</p>
       <div id="reviewList" class="kv-list"></div>
       <button type="button" id="reviewAdd" class="btn ghost">Add review</button>
+
+      <h3 class="sub">Press page</h3>
+      <p class="hint">Click any words on the Press page to edit them. Here you can add an article, paste its link, add a photo of the work, and add scanned pages (photos, scans or PDFs of the clipping). ▲▼ reorder, ● hides, ✕ deletes. Articles are grouped by the year in their date.</p>
+      <button type="button" id="pressAdd" class="btn ghost">Add article</button>
+      <div id="pressList" class="kv-list press-admin-list"></div>
 
       <h3 class="sub">Menu</h3>
       <div id="navList" class="kv-list"></div>
@@ -151,7 +158,7 @@
       <h3 class="sub">Outside links</h3>
       <label>Houzz reviews <input type="url" id="linkHouzz"></label>
       <label>Facebook <input type="url" id="linkFacebook"></label>
-      <label>Press page <input type="url" id="linkPress"></label>
+      <label>Press link in the footer <input type="text" id="linkPress" placeholder="press.html"></label>
 
       <h3 class="sub">Advanced</h3>
       <div id="publishLog" class="log" hidden></div>

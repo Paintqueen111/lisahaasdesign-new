@@ -185,7 +185,7 @@
         h("div", null, [
           S.links && S.links.houzz ? h("p", null, [h("a", { href: S.links.houzz, target: "_blank", rel: "noopener", text: "Reviews on Houzz" })]) : null,
           S.links && S.links.facebook ? h("p", null, [h("a", { href: S.links.facebook, target: "_blank", rel: "noopener", text: "Facebook" })]) : null,
-          S.links && S.links.press ? h("p", null, [h("a", { href: S.links.press, target: "_blank", rel: "noopener", text: "Press" })]) : null
+          S.links && S.links.press ? h("p", null, [/^https?:/i.test(S.links.press) ? h("a", { href: S.links.press, target: "_blank", rel: "noopener", text: "Press" }) : h("a", { href: S.links.press, text: "Press" })]) : null
         ])
       ]),
       h("p", { class: "foot-fine", text: "© " + year + " " + S.owner + ". All photographs are of our own work." })
@@ -193,38 +193,50 @@
     mount.appendChild(footer);
   }
 
+  /* ---------- home-page slideshow ----------
+     A thin band of photos that slowly cross-fade and melt into the page at the
+     edges. Photos fill the band; each is pre-cropped to its main artwork.
+     Photos load one ahead. */
+  function buildSlideshow(srcs, overlay) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var band = h("section", { class: "show", "aria-label": "Featured work" });
+    var slides = srcs.map(function (src, i) {
+      var img = h("img", { class: "show-img", alt: "", decoding: "async", draggable: "false" });
+      img._src = src; band.appendChild(img); return img;
+    });
+    // the logo sits outside the faded band so its edges stay crisp
+    var wrap = h("div", { class: "show-wrap" }, [band, overlay || null]);
+    function load(i) { var im = slides[(i + slides.length) % slides.length]; if (!im.getAttribute("src")) im.src = im._src; }
+    var cur = 0;
+    function go(i) {
+      slides[cur].classList.remove("on");
+      cur = (i + slides.length) % slides.length;
+      load(cur); load(cur + 1);
+      slides[cur].classList.add("on");
+    }
+    go(0);
+    if (slides.length > 1 && !reduce) {
+      var t = setInterval(function () { if (!document.body.contains(band)) { clearInterval(t); return; } if (!document.hidden) go(cur + 1); }, 6000);
+    }
+    return wrap;
+  }
+
   /* ---------- home ---------- */
   function renderHome(root) {
     var cats = visibleCategories();
-    var masthead = h("div", { class: "masthead" }, [h("img", { src: u(S.logo), alt: S.name })]);
-    var slides = h("div", { class: "hero-slides", "aria-hidden": "true" });
     var heroRefs = (S.heroPhotos || []).map(function (r) { return resolveRef(r, "full"); }).filter(Boolean);
-    heroRefs.forEach(function (src, i) {
-      var img = h("img", { src: src, alt: "" });
-      if (i === 0) img.className = "on";
-      slides.appendChild(img);
-    });
+    var logo = h("img", { class: "show-logo", src: u(S.logo), alt: S.name });
+    // With slideshow photos, the logo sits on top of them; without, it stands on its own.
+    var show = heroRefs.length ? buildSlideshow(heroRefs, logo) : null;
+    var masthead = show ? null : h("div", { class: "masthead" }, [logo]);
     var note = textOrPlaceholder(S.introNote, "Short line under the statement");
-    var hero = h("section", { class: "hero" }, [
-      slides,
-      h("div", null, [
-        editable(h("p", { class: "statement", text: S.intro }), "intro"),
-        h("p", { class: "statement-note" }, [
-          editable(h("span", { class: note.cls, text: note.text }), "introNote", { single: true, placeholder: "Short line under the statement" }),
-          " ", editable(h("b", { text: S.license || "" }), "license", { single: true })
-        ])
+    var hero = h("section", { class: "statement-wrap" }, [
+      editable(h("p", { class: "statement", text: S.intro }), "intro"),
+      h("p", { class: "statement-note" }, [
+        editable(h("span", { class: note.cls, text: note.text }), "introNote", { single: true, placeholder: "Short line under the statement" }),
+        " ", editable(h("b", { text: S.license || "" }), "license", { single: true })
       ])
     ]);
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (heroRefs.length > 1 && !reduce) {
-      var idx = 0, imgs = slides.children;
-      var t = setInterval(function () {
-        if (!document.body.contains(slides)) { clearInterval(t); return; }
-        imgs[idx].classList.remove("on");
-        idx = (idx + 1) % imgs.length;
-        imgs[idx].classList.add("on");
-      }, 6000);
-    }
     var intro = h("div", { class: "wall-intro center", id: "galleries" }, [
       h("h2", { text: "Galleries" }),
       editable(h("p", { class: "measure", text: S.galleriesNote }), "galleriesNote")
@@ -240,7 +252,8 @@
         h("span", { class: "tile-title" }, [cat.title, h("span", { class: "tile-count", text: n ? n + (n === 1 ? " photo" : " photos") : (EDIT ? "no photos yet" : "") })])
       ]));
     });
-    root.appendChild(masthead);
+    if (masthead) root.appendChild(masthead);
+    if (show) root.appendChild(show);
     root.appendChild(hero);
     root.appendChild(h("div", { class: "wrap" }, [intro, wall]));
   }
@@ -535,6 +548,142 @@
     draw();
   }
 
+  /* ---------- press ----------
+     Articles grouped by year (newest first, in the order set in the editor).
+     Each can link to the article online and/or show scanned pages. */
+  var PR_ICON = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  var prKeyHandler = null;
+  function pressFull(ref) { return resolveRef(ref, "full"); }
+  function pressThumb(ref) {
+    if (/^images\/press\//.test(ref) && !/\.pdf$/i.test(ref)) return u(ref.replace(/^images\/press\//, "images/press/thumbs/"));
+    return resolveRef(ref, "mip");
+  }
+  function pressImg(ref, cls, alt) {
+    var img = h("img", { class: cls || "", src: pressThumb(ref), alt: alt || "", loading: "lazy", decoding: "async" });
+    var full = pressFull(ref);
+    if (full && full !== img.getAttribute("src")) img.onerror = function () { img.onerror = null; img.src = full; };
+    return img;
+  }
+  function yearOf(date) { var m = /\b(19|20)\d\d\b/.exec(date || ""); return m ? m[0] : ""; }
+  function openPages(item, start) {
+    var pages = (item.scans || []).filter(function (s) { return !/\.pdf$/i.test(s); });
+    if (!pages.length) return;
+    var cur = Math.max(0, pages.indexOf((item.scans || [])[start]));
+    var view = h("img", { class: "view", alt: "" });
+    var count = h("div", { class: "lb-count" });
+    var cap = h("div", { class: "lb-caption", text: [item.outlet, item.date].filter(Boolean).join(", ") });
+    var multi = pages.length > 1;
+    var lb = h("div", { class: "lightbox pr-viewer open", role: "dialog", "aria-modal": "true", "aria-label": (item.headline || "Article") + ", pages" }, [
+      view,
+      multi ? h("button", { class: "lb-btn lb-prev", type: "button", "aria-label": "Previous page", html: PR_ICON.prev, onclick: function () { show(cur - 1); } }) : null,
+      multi ? h("button", { class: "lb-btn lb-next", type: "button", "aria-label": "Next page", html: PR_ICON.next, onclick: function () { show(cur + 1); } }) : null,
+      h("button", { class: "lb-btn lb-close", type: "button", "aria-label": "Close", html: PR_ICON.close, onclick: close }),
+      multi ? count : null,
+      h("div", { class: "lb-bar" }, [cap])
+    ]);
+    function show(i) {
+      cur = (i + pages.length) % pages.length;
+      view.src = pressFull(pages[cur]);
+      view.alt = (item.headline || "Article") + ", page " + (cur + 1);
+      count.textContent = "Page " + (cur + 1) + " of " + pages.length;
+      var nx = new Image(); nx.src = pressFull(pages[(cur + 1) % pages.length]);
+    }
+    function close() {
+      document.removeEventListener("keydown", prKeyHandler); prKeyHandler = null;
+      if (lb.parentNode) lb.parentNode.removeChild(lb);
+      document.body.classList.remove("no-scroll");
+    }
+    lb.addEventListener("click", function (e) { if (e.target === lb) close(); });
+    var sx = null;
+    lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (multi && Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+    if (prKeyHandler) document.removeEventListener("keydown", prKeyHandler);
+    prKeyHandler = function (e) {
+      if (e.key === "Escape") close();
+      else if (multi && e.key === "ArrowRight") show(cur + 1);
+      else if (multi && e.key === "ArrowLeft") show(cur - 1);
+    };
+    document.addEventListener("keydown", prKeyHandler);
+    document.body.appendChild(lb);
+    document.body.classList.add("no-scroll");
+    show(cur);
+    lb.querySelector(".lb-close").focus();
+  }
+  function renderPress(root) {
+    var PR = S.press || {};
+    document.title = (PR.heading || "Press") + " — " + S.name;
+    var items = (PR.items || []).map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return EDIT || !x.it.hidden; });
+    var intro = textOrPlaceholder(PR.intro, "A sentence to introduce the articles");
+    var list = h("div", { class: "pr-list" });
+    var group = null, groupYear = null;
+    items.forEach(function (x) {
+      var it = x.it, base = "press.items." + x.i + ".";
+      var yr = yearOf(it.date);
+      if (!group || yr !== groupYear) {
+        groupYear = yr;
+        group = h("div", { class: "pr-items" });
+        list.appendChild(h("section", { class: "pr-year" + (yr ? "" : " pr-undated"), "aria-label": yr || "More articles" }, [
+          h("h2", { class: "pr-yr", text: yr || "" }), group
+        ]));
+      }
+      var scans = it.scans || [];
+      var pages = scans.filter(function (s) { return !/\.pdf$/i.test(s); });
+      var pdfs = scans.filter(function (s) { return /\.pdf$/i.test(s); });
+      // headline: a link to the article (or to the scanned pages when there is no link)
+      var headText = it.headline || (EDIT ? "" : it.outlet);
+      var head;
+      var hl = textOrPlaceholder(it.headline, "Headline");
+      if (EDIT) head = h("h3", { class: "pr-head" }, [editable(h("span", { class: hl.cls, text: hl.text }), base + "headline", { single: true, placeholder: "Headline" })]);
+      else if (it.url) head = h("h3", { class: "pr-head" }, [h("a", { href: it.url, target: "_blank", rel: "noopener", text: headText })]);
+      else if (pages.length) head = h("h3", { class: "pr-head" }, [h("button", { type: "button", class: "pr-head-btn", text: headText, onclick: function () { openPages(it, 0); } })]);
+      else head = h("h3", { class: "pr-head", text: headText });
+      var date = textOrPlaceholder(it.date, "Date");
+      var author = textOrPlaceholder(it.author, "Writer");
+      var meta = h("p", { class: "pr-meta" }, EDIT ? [
+        editable(h("span", { class: date.cls, text: date.text }), base + "date", { single: true, placeholder: "Date" }), ", by ",
+        editable(h("span", { class: author.cls, text: author.text }), base + "author", { single: true, placeholder: "Writer" })
+      ] : [it.date || "", it.date && it.author ? ", " : "", it.author ? "by " + it.author : ""]);
+      var sum = textOrPlaceholder(it.summary, "One or two sentences about the article");
+      var outlet = textOrPlaceholder(it.outlet, "Publication");
+      var actions = [];
+      if (it.url) actions.push(h("a", { class: "pr-link", href: it.url, target: "_blank", rel: "noopener", text: "Read the article" }));
+      if (pages.length) actions.push(h("button", { type: "button", class: "pr-link", text: pages.length === 1 ? "See the page" : "See the " + pages.length + " pages", onclick: function () { openPages(it, 0); } }));
+      pdfs.forEach(function (p, k) { actions.push(h("a", { class: "pr-link", href: u(p), target: "_blank", rel: "noopener", text: pdfs.length > 1 ? "PDF " + (k + 1) : "PDF" })); });
+      var strip = pages.length ? h("div", { class: "pr-scans" }, pages.map(function (p, k) {
+        return h("button", { type: "button", class: "pr-scan", "aria-label": "Page " + (k + 1) + " of the article", onclick: function () { openPages(it, scans.indexOf(p)); } }, [pressImg(p, "", "")]);
+      })) : null;
+      var photoRef = it.photo || pages[0] || "";
+      var fig = null;
+      if (photoRef) {
+        var pic = pressImg(photoRef, "", it.photo ? "Our work: " + (it.headline || it.outlet || "") : "First page of the article");
+        fig = h("figure", { class: "pr-photo" + (it.photo ? "" : " is-scan") }, [
+          !it.photo && pages.length ? h("button", { type: "button", "aria-label": "See the pages", onclick: function () { openPages(it, 0); } }, [pic]) : pic
+        ]);
+      } else if (EDIT) fig = h("figure", { class: "pr-photo pr-empty" }, [h("span", { text: "Add a photo in Settings › Press page" })]);
+      group.appendChild(h("article", { class: "pr" + (it.hidden ? " pr-hidden" : "") + (fig ? "" : " no-photo"), "data-press": x.i }, [
+        h("div", { class: "pr-body" }, [
+          (EDIT || (it.outlet && it.headline)) ? editable(h("p", { class: "pr-outlet " + outlet.cls, text: outlet.text }), base + "outlet", { single: true, placeholder: "Publication" }) : null,
+          head, meta,
+          (it.summary || EDIT) ? editable(h("p", { class: "pr-sum " + sum.cls, text: sum.text }), base + "summary", { placeholder: "One or two sentences about the article" }) : null,
+          actions.length ? h("p", { class: "pr-actions" }, actions) : null,
+          pages.length > 1 ? strip : null,
+          it.hidden ? h("div", { class: "pr-flag", text: "Hidden from the site" }) : null
+        ]),
+        fig
+      ]));
+    });
+    if (!items.length) list.appendChild(h("p", { class: "empty", text: EDIT ? "No articles yet. Add one in Settings › Press page." : "Articles coming soon." }));
+    root.appendChild(h("div", { class: "wrap page pr-page" }, [
+      editable(h("h1", { text: PR.heading || "Press" }), "press.heading", { single: true }),
+      editable(h("p", { class: "lead " + intro.cls, text: intro.text }), "press.intro", { placeholder: "A sentence to introduce the articles" }),
+      list
+    ]));
+  }
+
   /* ---------- editor bridge ---------- */
   function currentPage() {
     var main = document.getElementById("main");
@@ -548,6 +697,8 @@
     if (fig) return { kind: "photo", slug: param("c"), index: +fig.getAttribute("data-photo"), file: fig.getAttribute("data-file"), source: fig.getAttribute("data-kind") };
     var rv = target.closest("[data-review]");
     if (rv) return { kind: "review", index: +rv.getAttribute("data-review"), text: (rv.querySelector(".rv-name") || {}).innerText || "" };
+    var pr = target.closest("[data-press]");
+    if (pr) return { kind: "press", index: +pr.getAttribute("data-press"), text: ((pr.querySelector(".pr-head") || {}).innerText || "").slice(0, 60) };
     var tile = target.closest(".tile[data-slug]");
     if (tile) return { kind: "gallery", slug: tile.getAttribute("data-slug") };
     var txt = (target.innerText || target.alt || target.getAttribute("aria-label") || "").trim().slice(0, 60);
@@ -599,17 +750,19 @@
     var head = document.getElementById("header");
     var main = document.getElementById("main");
     var foot = document.getElementById("footer");
-    var old = document.querySelector(".lightbox"); if (old) old.parentNode.removeChild(old);
+    document.querySelectorAll(".lightbox").forEach(function (old) { old.parentNode.removeChild(old); });
+    if (prKeyHandler) { document.removeEventListener("keydown", prKeyHandler); prKeyHandler = null; }
     document.body.classList.remove("no-scroll");
     if (head) { head.innerHTML = ""; renderHeader(head); }
     if (main) {
       var kind = main.getAttribute("data-page") || pageName().replace(".html", "");
-      if (kind === "index" || kind === "home" || kind === "gallery" || kind === "services" || kind === "contact" || kind === "reviews") main.innerHTML = "";
+      if (kind === "index" || kind === "home" || kind === "gallery" || kind === "services" || kind === "contact" || kind === "reviews" || kind === "press") main.innerHTML = "";
       if (kind === "index" || kind === "home") renderHome(main);
       else if (kind === "gallery") renderGallery(main);
       else if (kind === "services") renderServices(main);
       else if (kind === "contact") renderContact(main);
       else if (kind === "reviews") renderReviews(main);
+      else if (kind === "press") renderPress(main);
       /* any other page: its HTML is written directly in the file */
     }
     if (foot) { foot.innerHTML = ""; renderFooter(foot); }

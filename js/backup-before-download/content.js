@@ -1,0 +1,522 @@
+// LISA HAAS DESIGN & PAINT — SITE CONTENT
+// Edited with admin.html (the site editor). You can also edit it by hand:
+// change only the text between quotes and keep the commas.
+window.SITE = {
+  "name": "Lisa Haas Design & Paint",
+  "aka": "aka Acanthus",
+  "owner": "Lisa Haas",
+  "area": "Monterey Peninsula, California",
+  "license": "CA Lic #1034190",
+  "phoneCell": "(831) 595-2819",
+  "phoneHome": "(831) 375-3776",
+  "fax": "(831) 375-3011",
+  "email": "Paintqueen@gmail.com",
+  "logo": "https://lisahaasdesign.com/Lisa_Haas_Design_and_paint/Home/Home_files/lhdwe.jpg",
+  "links": {
+    "houzz": "http://www.houzz.com/browseReviews/paintqueenlisa/lisa-haas-design-and-paint-aka-acanthus/p/10",
+    "facebook": "http://www.facebook.com/pages/Paintqueen-and-Dynamite-Designs/336252486394440",
+    "press": "press.html",
+    "google": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
+  },
+  "intro": "I am an artist and painting contractor, and the chief instigator of this wonderful team of artists, painters, and other painting contractors. Together we deliver a full line of decorative painting and regular painting services. I also provide color and design consulting. Design and color sense with 20-plus years of experience gives our team a spectacular edge on every project.",
+  "introNote": "Licensed, bonded and insured.",
+  "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced, plus give any inspiration for your home, space or project. Note these are all out the door iphone pictures",
+  "heroPhotos": [
+    "images/site/slideshow/01-ship-mural.jpg",
+    "images/site/slideshow/02-leaf-wall.jpg",
+    "images/site/slideshow/03-fox-mural.jpg",
+    "images/site/slideshow/04-ceiling-medallion.jpg",
+    "images/site/slideshow/05-painted-caravan.jpg",
+    "images/site/slideshow/06-forest-mural.jpg",
+    "images/site/slideshow/07-mermaid-mural.jpg",
+    "images/site/slideshow/08-stenciled-alcove.jpg",
+    "images/site/slideshow/09-sunset-mural.jpg",
+    "images/site/slideshow/10-framed-painting.jpg",
+    "images/site/slideshow/11-scallop-wall.jpg",
+    "images/site/slideshow/12-map-mural.jpg",
+    "images/site/slideshow/13-painted-panels.jpg",
+    "images/site/slideshow/14-moon-and-pine.jpg",
+    "images/site/slideshow/15-painted-beams.jpg",
+    "images/site/slideshow/16-safe-and-scale.jpg",
+    "images/site/slideshow/17-iris-relief.jpg",
+    "images/site/slideshow/18-floral-ceiling.jpg",
+    "images/site/slideshow/19-black-and-gold-doors.jpg",
+    "images/site/slideshow/20-seagulls.jpg",
+    "images/site/slideshow/21-branch-ceiling.jpg",
+    "images/site/slideshow/22-blossom-wall.jpg",
+    "images/site/slideshow/23-tent-ceiling.jpg",
+    "images/site/slideshow/24-storybook-farms-signs.jpg",
+    "images/site/slideshow/25-pattern-wall.jpg",
+    "images/site/slideshow/26-village-mural.jpg",
+    "images/site/slideshow/27-distressed-wood.jpg",
+    "images/site/slideshow/28-stenciled-arch.jpg",
+    "images/site/slideshow/29-stenciled-arch-2.jpg",
+    "images/site/slideshow/30-carved-ceiling.jpg",
+    "images/site/slideshow/31-scroll-panels.jpg",
+    "images/site/slideshow/32-salon-mural.jpg",
+    "images/site/slideshow/33-exterior-colors.jpg",
+    "images/site/slideshow/34-kitchen-finishes.jpg"
+  ],
+  "nav": [
+    {
+      "label": "Home",
+      "href": "index.html"
+    },
+    {
+      "label": "Galleries",
+      "href": "index.html#galleries"
+    },
+    {
+      "label": "Services & rates",
+      "href": "services.html"
+    },
+    {
+      "label": "The team",
+      "href": "gallery.html?c=team"
+    },
+    {
+      "label": "Press",
+      "href": "press.html"
+    },
+    {
+      "label": "Reviews",
+      "href": "reviews.html"
+    },
+    {
+      "label": "Contact",
+      "href": "contact.html"
+    }
+  ],
+  "categories": [
+    {
+      "slug": "hand-painting",
+      "title": "Decorative Hand Painting",
+      "cover": "img-6344.jpg"
+    },
+    {
+      "slug": "murals",
+      "title": "Murals, Realism & Art",
+      "cover": "whale-reef.jpg"
+    },
+    {
+      "slug": "cabinets",
+      "title": "Cabinets",
+      "cover": "IMG_4054"
+    },
+    {
+      "slug": "camouflage",
+      "title": "Camouflage",
+      "cover": "img-3398.jpg"
+    },
+    {
+      "slug": "textures",
+      "title": "Textures & Finishes"
+    },
+    {
+      "slug": "stencils",
+      "title": "Stencils",
+      "blurb": "Stencils are either designed, hand drawn and cut by us, or you can choose from our available library."
+    },
+    {
+      "slug": "ceilings",
+      "title": "Ceilings & Beams"
+    },
+    {
+      "slug": "fireplaces",
+      "title": "Fireplaces & Oven Hoods"
+    },
+    {
+      "slug": "signage",
+      "title": "Signage & Typography",
+      "cover": "photo 1_1"
+    },
+    {
+      "slug": "fine-art",
+      "title": "Finer Art",
+      "cover": "img-4671.jpg"
+    },
+    {
+      "slug": "glazing",
+      "title": "Glazing"
+    },
+    {
+      "slug": "distressed-wood",
+      "title": "Distressed Wood"
+    },
+    {
+      "slug": "doors",
+      "title": "Doors"
+    },
+    {
+      "slug": "furniture",
+      "title": "Furniture",
+      "cover": "IMG_E3881"
+    },
+    {
+      "slug": "metallic",
+      "title": "Metallic"
+    },
+    {
+      "slug": "plaster",
+      "title": "Plaster",
+      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches."
+    },
+    {
+      "slug": "interior",
+      "title": "Interior"
+    },
+    {
+      "slug": "exterior",
+      "title": "Exterior Transformations",
+      "blurb": "Exterior transformations: colors, finishes and looks we have achieved."
+    },
+    {
+      "slug": "graphics",
+      "title": "Creative Art & Graphics",
+      "blurb": "Art in all media forms is our passion."
+    },
+    {
+      "slug": "paint-colors",
+      "title": "Just Paint Colors",
+      "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me."
+    },
+    {
+      "slug": "team",
+      "title": "The Usual Team",
+      "hidden": true,
+      "blurb": "We work with several Monterey Peninsula independent artists, painting contractors, and great people that we love. We appreciate their attention to detail and beautiful work. We are happy to work with your own decorators, consultants and painters, but we enjoy recommending some of our favorites."
+    }
+  ],
+  "services": {
+    "heading": "What we do",
+    "lead": "We provide all  contract painting and artistic services: decorative painting, regular painting, color consulting, custom finishes, artwork and event decor. We also consult on color and design through construction, and design logos and graphics. Ask us about every area of your project.",
+    "items": [
+      "Full-service painting and finishing of walls, cabinets, furniture and more",
+      "Perfection in color consulting",
+      "Faux, rustic and modern treatments, custom or replicated",
+      "Custom art, murals and signage: on the wall, fixed or moveable",
+      "Hand-drawn and hand-cut stencils, and their application",
+      "Broad-spectrum design consulting: finishing in all phases of construction and renovation, colors and sheens, wood stains, overall decor, furniture placement, tile design and more",
+      "Event support: signage, atmosphere, decorations, woman-power",
+      "Help with exterior elements: doors, windows, stone, pavers, fencing, roofing",
+      "Help with interior elements: hardware, electrical, tile and stone, countertops, floors",
+      "Personal shopping, decision making, and general two cents"
+    ],
+    "ratesHeading": "Rates and terms",
+    "rates": [
+      {
+        "label": "Consulting",
+        "value": "$95per hour",
+        "note": "Depending on the size of the project, sample and gathering time is negotiable."
+      },
+      {
+        "label": "Artwork and faux finishes",
+        "value": "$75 to $110 per hour depending on skill and tasks"
+      },
+      {
+        "label": "Regular painting and prep",
+        "value": "$50 to $70 per hour depending on skills",
+        "note": "We connect you with our fantastic painters, depending on our trusted available subcontractors."
+      }
+    ],
+    "terms": [
+      "Cost of materials is added to the bill.",
+      "Samples are billed at the rates above. If I have colors on hand there is no charge for materials; labor rates apply.",
+      "All verbal or written contracts are billed upon completion or every two weeks, whichever comes first. Payment is due upon receipt."
+    ]
+  },
+  "contactNote": "As you can tell from my extensive portfolio, I have been doing this for many years. I am happy to say that the team of subcontractors and artists I work with have developed an articulate sense for my vision over the years, and I love working with them. True professionals all around. Availability varies.",
+  "reviews": {
+    "heading": "Reviews",
+    "intro": "What our clients say, gathered from Houzz and Google.",
+    "sources": [
+      {
+        "name": "Houzz",
+        "rating": 5,
+        "count": 16,
+        "url": "https://www.houzz.com/professionals/painters/lisa-haas-design-and-paint-aka-acanthus-pfvwus-pf~1955473397"
+      },
+      {
+        "name": "Google",
+        "rating": 4.9,
+        "count": 9,
+        "url": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
+      }
+    ],
+    "writeUrl": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2",
+    "items": [
+      {
+        "name": "darlene hunt",
+        "source": "Google",
+        "rating": 5,
+        "date": "September 2024",
+        "project": "Interior & exterior of the home",
+        "text": "I can’t say enough good things about Lisa Haas and her team and their professionalism, expertise and attention to detail. They painted the interior and exterior of our home and we have received more compliments than we can count. From beginning to end, they inspired confidence and were so accommodating. Working with Lisa and her team was such a pleasure and I can’t recommend them highly enough."
+      },
+      {
+        "name": "Hudson T Hill",
+        "source": "Google",
+        "rating": 5,
+        "date": "2022",
+        "project": "7,000 sq ft home, inside & out",
+        "text": ""
+      },
+      {
+        "name": "Houston Design & Construction Inc.",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "February 2018",
+        "project": "Interior design firm, specialty painting",
+        "text": "We are a local Interior Design Firm and we use Lisa and her team any time we need specialty painting on a project. Lisa is super easy to work with and a very talented artist."
+      },
+      {
+        "name": "CardHouse buy+Design",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "May 2015",
+        "project": "Repeat projects",
+        "text": "Lisa and her crew are always professional and go beyond to make sure you are happy with their work. They are clean and respectful and I miss them when they're gone! Her design ideas are spot on with the architecture and colors of your home. I look forward to more projects with Lisa and her crew!"
+      },
+      {
+        "name": "barbara_santry",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "April 2015",
+        "project": "Stucco repair, exterior paint & faux",
+        "text": "Lisa and her team recently completed a major paint project at our house and their work was fantastic.\n\nOur house is 11 years old and is stucco, which had faded and changed color. The team needed to repair cracks in the stucco and to paint it and to paint the trim. As Lisa recommended, they also applied faux to the stucco, which added depth.\n\nThe color choice was tricky and they cheerfully made many paint store trips. Their approach was that of true and gifted professionals. They took tremendous care and the result is wonderful. The job took approximately a month and I found the team to be lovely humans, as well as gifted painters.\n\nCan recommend them highly, particularly if the project would benefit from terrific color artistry, as well as highly skilled painting."
+      },
+      {
+        "name": "annecardone",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Whole house, inside & out",
+        "text": "Lisa Haas and her team are by far the best painters I have ever worked with. We hired them to do our entire house - inside and out. As we were recreating old California barns, it was important that we capture an updated old world feel without that 'trying-to-hard-look.' They succeeded!\n\nLisa is an artist in the truest sense of the word. Her ability to nail a color is uncanny and while I consider myself a colorist, she has me beat hands down. I could not have created the look without them. She and her team are professional, dependable and fun to work with. I highly recommend them."
+      },
+      {
+        "name": "Russell Whiteis",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Large residence & cottage",
+        "text": "I purchased a large residence and cottage in need of a total update. I Hired this company to do all interior painting, wood staining, and faux work, in addition to significant exterior repair and painting associated with the project. Lisa Haas Design was the perfect contractor for my work. I wanted more than an \"ordinary\" commercial paint job in the high end home and that is exactly what was provided. The group of men who did most of the prep work, priming, and base coating are simply the best commercial painters I have ever done business with. Ms. Haas herself and her team provided the artistic treatment to the areas of the home where required. Lisa is not just a painter but an artist with a very practiced and discerning eye, not only for superior color coordinating or matching but the finest detail and accent work available anywhere. We are very lucky to have this fine team of professionals in this area. They provided extremely valuable suggestions for faux finishes and detailed stenciling and artwork to make my project truly one of a kind and outstanding by almost any measure. They have experience and are extremely capable of producing all types of finishes on a variety of surfaces. These include the look and texture of ancient plasters and old world treatments to the most modern slick multi- layered finishes seen in ultra modern design. Their eye and conscientious attention to the smallest artistic details make them simply this area's finest painting / decorating team and yet the professionalism and efficiency their workmanship displays also makes them a superior choice for even very simple uncomplicated painting jobs. I could not have been more pleased with the work the company performed for me and I would recommend them to anyone needing competent professional paint or surface finish treatments."
+      },
+      {
+        "name": "malamut",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Homes in the US & Europe",
+        "text": "The most talented and professional painted ever. She looks at the situations and then creates the most magnificent work! I have used her for various homes both in the US and Europe and she always does more an I could ever ask for! Next, clean and a creative genius."
+      },
+      {
+        "name": "Sweet P Partners",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "",
+        "text": "Very loyal, honest and caring of their customers. They listen and provide great ideas for your project. They are skilled and have been in business for many years. I Love their work."
+      },
+      {
+        "name": "petro00",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Powder room faux finish",
+        "text": "Lisa and team faux painted our powder room. The team did a professional job and were very creative. We were very pleased and plan to use Acanthus in future home projects."
+      },
+      {
+        "name": "rmkay",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Ceiling beams & damask powder room",
+        "text": "Lisa and her crew are an outstanding company with innovative and expert skills for anyone who wants to give their house a great look both inside and out. Lisa helped us make our house a showplace with her sense of color, workmanship and design ability and helped us materialize our ideas to magazine quality perfection. Lisa is highly skilled and can design for any part of the house. To mention just a few of the areas she made come alive: she painted our living room ceiling beams (15-feet high) to look like they were taken out of an old house in Spain, she painted our powder room to look like damask wall paper and surrounded our living room windows that were very large to look interesting without having to put up drapes that would have ruined a view. She and her crew are dependable, fun to work with and her pricing is absolutely a bargain for the quality of work she delivers. We highly recommend her to anyone."
+      },
+      {
+        "name": "Carol Ader",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Many projects, color & design",
+        "text": "Lisa Haas is extremely talented. If you are looking for someone with both artistic skill and technical expertise, look no further. She has done multiple projects for me (large jobs and little jobs) and has helped me with color selection, design ideas and project management. She can make walls, furniture, flooring, ceilings, just about anything come to life with paint. I would highly reccommend Lisa."
+      },
+      {
+        "name": "Thyme Lewis",
+        "source": "Houzz & Google",
+        "rating": 5,
+        "date": "2015 & 2022",
+        "project": "Three homes",
+        "text": "Love Lisa Haas! Her expert abilities soar above anyone I've ever hired always offering a variety of color choices and styles that always highlight my homes architecture. This is my third home with Lisa and her team. Her use of color and natural light exemplifies and her hands on approach and coupled with humor, always shines through with stunning results. Thank you again Lisa!"
+      },
+      {
+        "name": "tbruneau",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Spanish colonial home, stenciled arches",
+        "text": "Lisa Haas and her team of skilled professional painters painted the upstairs of our Spanish colonial house five years ago. When we decided to redo the first floor this past year we did not hesitate in returning to them. If anything, the painting job, attention to detail, and courtesy was even higher this time. In addition to the painting, which made a huge difference as Lisa helped us select the colors, her team also did stenciling on the arches and a free - handed design in the office. Lisa and her team are simply the best and most professional painters on the Monterey Peninsula, and I do not hesitate to recommend them to all who demand and expect an excellent job."
+      },
+      {
+        "name": "Nancy Bartell",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Kitchen walls, faux & hand painting",
+        "text": "Lisa has done absolutely outstanding painting for me over the past five years. She's got an excellent eye for color and design and will work with you to get the effect that you want. Her faux painting skills are far and above any that I have seen. Her team is professional and support her artistic talents. My kitchen walls with a ragged finish and hand painted designs are so unique that they add a wonderful finishing touch for the remodel."
+      },
+      {
+        "name": "wpcater",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Exterior, garage & wet-bar mural",
+        "text": "Lisa and her painting team were hired to paint the entire exterior of my two story home, paint the inside of my garage and add a design scene on the back wall of my wet bar. She was great at helping make color decisions. The guys were patient with painting out samples. The crew was courteous, they cleaned up daily and moved outside furnishings as needed to get the job done. The billings were accurate and fair. We are extremely pleased with the excellent paint job and service. Thank you Lisa and paint team!"
+      },
+      {
+        "name": "Zan Peat",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Stenciled ceiling, camouflaged outlets",
+        "text": "Lisa Haas has done extensive work for us in a newly built home that we bought 8 yrs ago, that required some finish work. Lisa and her team were simply amazing in every way. Her creative abilities set off our living room, by stenciling a pattern on our high beamed ceiling that turned it from a boring simple uninteresting ceiling into a a real feature. All who visit are in awe !! As well, Lisa and her team did extensive work 'fauxing' all of the outlets in our walls and cabinets, making them virtually disappear into where ever they were postioned. Lisa and her team have the utmost integrity, doing what was promised in a timely and professional manner. Highly recommend !!"
+      },
+      {
+        "name": "123llj",
+        "source": "Houzz",
+        "rating": 5,
+        "date": "March 2015",
+        "project": "Faux & alternative finishes",
+        "text": "I have had many painters on various creative projects, many stating they were experts at faux and alternative finishes. Lisa is the first true artist I have found. Her command of color, ability, and flexibility with other trades on the project are all top notch. If you are looking for somebody who has a crew who are all committed to excellence and know how to get a job done, Lisa Haas is a perfect choice. It also helps she and her crew are all some of the nicest people you will meet. You may think such excellence is going to come at a cost way above the others, but what I discovered is that they are so efficient at their craft the actual cost comes in at or below what your typical \"throw paint on the wall\" crew will offer."
+      },
+      {
+        "name": "Tonya Antle",
+        "source": "Google",
+        "rating": 5,
+        "date": "2022",
+        "project": "Furniture painting",
+        "text": ""
+      }
+    ]
+  },
+  "press": {
+    "heading": "Press",
+    "intro": "Stories about our murals, restorations and decorative painting in local papers and magazines.",
+    "items": [
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Golden State Theatre’s restored lobby is a step into the architectural wonders of its time",
+        "date": "November 12, 2026",
+        "author": "Agata Popęda",
+        "summary": "Lisa’s crew brings the theatre lobby’s walls and ceiling back to their original 1926 design, with the mezzanine next on her wish list.",
+        "url": "https://www.montereycountynow.com/people/831/golden-state-theatre-s-restored-lobby-is-a-step-into-the-architectural-wonders-of-its/article_e73f06bb-636f-48fa-9896-43c2f5a0a913.html",
+        "photo": "images/press/golden-state-theatre-lobby.jpg"
+      },
+      {
+        "outlet": "The Carmel Pine Cone",
+        "headline": "",
+        "date": "August 28, 2026",
+        "author": "",
+        "summary": "An artist spotlight on Lisa and her work, on page 27A of the August 28 edition.",
+        "url": "https://carmelpinecone.com/260828PC.pdf#page=27",
+        "photo": "images/press/screenshot-2026-11-29-at-1-47-58-pm.jpg"
+      },
+      {
+        "outlet": "Carmel Magazine",
+        "headline": "The Cypress Inn Embarks Upon a Thoughtful Remodel",
+        "date": "Spring 2026",
+        "author": "Brett Wilbur",
+        "summary": "On the Cypress Inn’s phased remodel, with Lisa’s trompe l’oeil wall art bringing whimsy to the bar.",
+        "url": "https://e-digitaledition.com/carmel_magazine/Spring-2026/90/",
+        "photo": "",
+        "scans": [
+          "images/press/carmel-magazine-spring-2026-cypress-inn.jpg"
+        ]
+      },
+      {
+        "outlet": "Carmel Magazine",
+        "headline": "Breathing New Life Into a Carmel Legend",
+        "date": "Fall 2025",
+        "author": "Michael Chatfield",
+        "summary": "The magazine’s story on the reborn Hog’s Breath Inn, photographed with the patio mural and Eastwood-themed art by Lisa’s team.",
+        "url": "https://carmelmagazine.com/25fa/breathing-new-life-into-a-carmel-legend",
+        "photo": "images/press/hogs-breath-inn-patio-mural.jpg",
+        "scans": [
+          "images/press/carmel-magazine-fall-2025-page-4.jpg",
+          "images/press/carmel-magazine-fall-2025-page-1.jpg",
+          "images/press/carmel-magazine-fall-2025-page-2.jpg",
+          "images/press/carmel-magazine-fall-2025-page-3.jpg"
+        ]
+      },
+      {
+        "outlet": "Edible Monterey Bay",
+        "headline": "Hog’s Breath Inn—‘Tribute, Not Reinvention’—Soft Opens",
+        "date": "August 2025",
+        "author": "Mark C. Anderson",
+        "summary": "Credits Lisa Haas Design with the refreshed murals and artwork, the touched-up historic sign, and a stencil that nods to the year the Hog’s Breath opened.",
+        "url": "https://ediblemontereybay.com/blog/hogs-breath-inn-tribute-not-reinvention-soft-opens/",
+        "photo": "images/press/hogs-breath-inn-sign.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Salinas is the mural capital of Monterey County, with free, public art adorning walls all over town",
+        "date": "July 31, 2025",
+        "author": "Agata Popęda",
+        "summary": "A cover story on the murals of Salinas. Lisa’s art deco fox on the back of the Fox Theater is the cover photo.",
+        "url": "https://www.montereycountynow.com/news/cover/salinas-is-the-mural-capital-of-monterey-county-with-free-public-art-adorning-walls-all/article_72e4fb22-02b7-4b30-a048-e24450c43612.html",
+        "photo": "images/press/fox-theater-mural-trees.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "A giant fox mural now graces the Fox Theater, part of a Salinas City Center Improvement Association initiative",
+        "date": "March 20, 2025",
+        "author": "Sara Rubin",
+        "summary": "On the Fox Theater mural in downtown Salinas: Lisa’s largest mural to date, painted in about two weeks.",
+        "url": "https://www.montereycountynow.com/blogs/arts_culture_blog/a-giant-fox-mural-now-graces-the-fox-theater-part-of-a-salinas-city-center/article_3222fa4b-4b48-4724-b6fc-0bee355dcaaa.html",
+        "photo": "images/press/fox-theater-mural.jpg"
+      },
+      {
+        "outlet": "Edible Monterey Bay",
+        "headline": "Seaside Rising",
+        "date": "Spring 2020",
+        "author": "Mark C. Anderson",
+        "summary": "Points to the humpback whale mural, painted by Lisa with Maryia Hryharenka and Hanif Wondir, as the most visible sign of Seaside’s neighborhood revival.",
+        "url": "https://ediblemontereybay.com/online-magazine/spring-2020/seaside-rising/",
+        "photo": "murals/whale-reef.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "The Lisa Haas Design and Paint team beautifies homes with exuberance",
+        "date": "April 28, 2016",
+        "author": "Ivan Garcia",
+        "summary": "A People (831) profile of Lisa and her crew of decorative painters.",
+        "url": "https://www.montereycountynow.com/people/831/the-lisa-haas-design-and-paint-team-beautifies-homes-with-exuberance/article_56fe4984-0ccf-11e6-8004-7309c6f7fe04.html",
+        "photo": "hand-painting/img-e5407-1.jpg"
+      },
+      {
+        "outlet": "Monterey Bay Adventures",
+        "headline": "Paint Queen",
+        "date": "Fall 2010",
+        "author": "Kathryn McKenzie Nichols",
+        "summary": "A four-page feature on Lisa, her crew of artists and painting contractors, and the finishes they create around the Peninsula.",
+        "url": "",
+        "photo": "",
+        "scans": [
+          "images/press/paint-queen-fall-2010-page-1.jpg",
+          "images/press/paint-queen-fall-2010-page-2.jpg",
+          "images/press/paint-queen-fall-2010-page-3.jpg",
+          "images/press/paint-queen-fall-2010-page-4.jpg"
+        ]
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Faux-finish artists make any wall look like a fantasy-come-true",
+        "date": "",
+        "author": "",
+        "summary": "An Image Makers feature on Lisa and Natalie Taggart and the faux finishes, painted cabinetry and custom details they create for local homes.",
+        "url": "https://www.montereycountynow.com/news/local_news/faux-finish-artists-make-any-wall-look-like-a-fantasy-come-true/article_badee594-c6f9-560f-8f82-0573c5548efc.html",
+        "photo": "textures/img-3787.jpg"
+      }
+    ]
+  }
+};

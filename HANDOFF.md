@@ -157,3 +157,21 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 - Copy, don't move, her original photos; the site gets resized copies.
 - Don't delete anything on GoDaddy or change DNS for her; she does those with guidance. Don't create accounts or tokens for her.
 - Keep explanations short and visual; she's a designer.
+
+## 12. Press page (added 29 Nov 2026)
+
+- `press.html` (`data-page="press"`), rendered by `renderPress()` in `site.js` from `SITE.press = { heading, intro, items[] }`. Item: `{ outlet, headline, date, author, summary, url, photo, scans[], hidden? }`. Order = array order (newest first, set in the editor); articles are grouped under the 4-digit year found in `date` (none → unlabeled group). No headline → the outlet name is shown as the headline.
+- `photo`: `images/press/<file>.jpg` (1600px, 4:3 crops; thumb in `images/press/thumbs/`) or a gallery ref like `murals/whale-reef.jpg` (shown from that gallery's thumbs). No photo → first scanned page is shown instead.
+- `scans`: pages of the article (JPG 2000px + 480px thumb in `images/press/thumbs/`, or `.pdf` linked as-is). "See the N pages" and the page strip open a page viewer (arrows, swipe, Esc).
+- Editor: page button **Press**; Settings › Press page lists articles (fields, Add photo, Add pages incl. PDFs, drag pages to reorder, ▲▼ ● ✕, files dropped on a card become pages). Removing a saved press file deletes it on Save if nothing else uses it.
+- Nav "Press" and `links.press` now point to `press.html` (footer link opens in the same tab when relative).
+- Sources: project photos copied from Desktop › catagories for paint new web › Specialty Projects (Golden State Theater restore, Fox theater Mural, Hogs Breath Inn); scans from Desktop › AMyUnclutter › Web Links › haven ("Paint Queen", Monterey Bay Adventures, Fall 2010, p.42–45) and Desktop › Painting stuff › Carmel Mag (copies with plain names in lisahaasdesign-originals/press/); Cypress Inn page from a PDF she uploaded (Carmel Magazine Spring 2026 p.90).
+- Pine Cone Aug 28, 2026 artist spotlight (p.27A) is linked as `260828PC.pdf#page=27`; headline/writer not yet known (couldn't open the PDF from the cloud). Faux-finish MCW piece has no date online.
+- Tests: `test_press.js` (Playwright) in the cloud workspace.
+
+## 13. Old-site photos downloaded (29 Nov 2026)
+
+- All 1,834 photos that still loaded from the iWeb site were downloaded on her Mac by the regenerated `Download old photos.command` (built from her *current* legacy list, so photos she had removed stayed removed). Full size as served by the old site (~181 MB) + 700px thumbs made with `sips`. They are now ordinary entries in `js/photos.js` (after her own photos, same order), captions moved to `captions.js`, covers remapped (cabinets `img-4054.jpg`, signage `photo-1-1.jpg`, furniture `img-e3881.jpg`). `js/legacy-photos.js` is now empty; previous lists in `js/backup-before-download/`.
+- 20 old names clashed with photos she had already added; 19 were the same picture and were taken out of the lists (files moved to Desktop › lisahaasdesign-originals › duplicates-from-old-site). `murals/img-5666-old.jpg` is a different picture and stays.
+- Git: her local repo had only the GitHub Desktop "Initial commit" while the editor published 7 commits straight to GitHub. On 29 Nov the local branch was moved to `origin/main` (`git reset --mixed`, files untouched) so GitHub Desktop shows only real differences. Big uploads (thousands of files) should go through GitHub Desktop (Fetch → Commit → Push); the editor's Publish is for everyday changes (GitHub limits it to a few hundred new files an hour). If GitHub Desktop and the editor are both used, Fetch in GitHub Desktop before committing.
+- Publish no longer deletes hidden files on GitHub (.gitattributes, .nojekyll…): the folder walk skips them.

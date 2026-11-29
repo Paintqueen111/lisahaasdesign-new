@@ -15,19 +15,47 @@ window.SITE = {
   "links": {
     "houzz": "http://www.houzz.com/browseReviews/paintqueenlisa/lisa-haas-design-and-paint-aka-acanthus/p/10",
     "facebook": "http://www.facebook.com/pages/Paintqueen-and-Dynamite-Designs/336252486394440",
-    "press": "http://presspage.lisahaasdesign.com/Press_page/Press_Page.html",
+    "press": "press.html",
     "google": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
   },
   "intro": "I am an artist and painting contractor, and the chief instigator of this wonderful team of artists, painters, and other painting contractors. Together we deliver a full line of decorative painting and regular painting services. I also provide color and design consulting. Design and color sense with 20-plus years of experience gives our team a spectacular edge on every project.",
   "introNote": "Licensed, bonded and insured.",
   "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced, plus give any inspiration for your home, space or project. Note these are all out the door iphone pictures",
   "heroPhotos": [
-    "murals/IMG_E4994",
-    "hand-painting/DSC_0042",
-    "ceilings/IMG_7676 (1)",
-    "glazing/DSCF0141",
-    "fine-art/IMG_E6697",
-    "cabinets/IMG_4054"
+    "images/site/slideshow/01-ship-mural.jpg",
+    "images/site/slideshow/02-leaf-wall.jpg",
+    "images/site/slideshow/03-fox-mural.jpg",
+    "images/site/slideshow/04-ceiling-medallion.jpg",
+    "images/site/slideshow/05-painted-caravan.jpg",
+    "images/site/slideshow/06-forest-mural.jpg",
+    "images/site/slideshow/07-mermaid-mural.jpg",
+    "images/site/slideshow/08-stenciled-alcove.jpg",
+    "images/site/slideshow/09-sunset-mural.jpg",
+    "images/site/slideshow/10-framed-painting.jpg",
+    "images/site/slideshow/11-scallop-wall.jpg",
+    "images/site/slideshow/12-map-mural.jpg",
+    "images/site/slideshow/13-painted-panels.jpg",
+    "images/site/slideshow/14-moon-and-pine.jpg",
+    "images/site/slideshow/15-painted-beams.jpg",
+    "images/site/slideshow/16-safe-and-scale.jpg",
+    "images/site/slideshow/17-iris-relief.jpg",
+    "images/site/slideshow/18-floral-ceiling.jpg",
+    "images/site/slideshow/19-black-and-gold-doors.jpg",
+    "images/site/slideshow/20-seagulls.jpg",
+    "images/site/slideshow/21-branch-ceiling.jpg",
+    "images/site/slideshow/22-blossom-wall.jpg",
+    "images/site/slideshow/23-tent-ceiling.jpg",
+    "images/site/slideshow/24-storybook-farms-signs.jpg",
+    "images/site/slideshow/25-pattern-wall.jpg",
+    "images/site/slideshow/26-village-mural.jpg",
+    "images/site/slideshow/27-distressed-wood.jpg",
+    "images/site/slideshow/28-stenciled-arch.jpg",
+    "images/site/slideshow/29-stenciled-arch-2.jpg",
+    "images/site/slideshow/30-carved-ceiling.jpg",
+    "images/site/slideshow/31-scroll-panels.jpg",
+    "images/site/slideshow/32-salon-mural.jpg",
+    "images/site/slideshow/33-exterior-colors.jpg",
+    "images/site/slideshow/34-kitchen-finishes.jpg"
   ],
   "nav": [
     {
@@ -48,7 +76,7 @@ window.SITE = {
     },
     {
       "label": "Press",
-      "href": "http://presspage.lisahaasdesign.com/Press_page/Press_Page.html"
+      "href": "press.html"
     },
     {
       "label": "Reviews",
@@ -73,7 +101,7 @@ window.SITE = {
     {
       "slug": "cabinets",
       "title": "Cabinets",
-      "cover": "IMG_4054"
+      "cover": "img-4054.jpg"
     },
     {
       "slug": "camouflage",
@@ -100,7 +128,7 @@ window.SITE = {
     {
       "slug": "signage",
       "title": "Signage & Typography",
-      "cover": "photo 1_1"
+      "cover": "photo-1-1.jpg"
     },
     {
       "slug": "fine-art",
@@ -122,7 +150,7 @@ window.SITE = {
     {
       "slug": "furniture",
       "title": "Furniture",
-      "cover": "IMG_E3881"
+      "cover": "img-e3881.jpg"
     },
     {
       "slug": "metallic",
@@ -368,6 +396,126 @@ window.SITE = {
         "date": "2022",
         "project": "Furniture painting",
         "text": ""
+      }
+    ]
+  },
+  "press": {
+    "heading": "Press",
+    "intro": "Stories about our murals, restorations and decorative painting in local papers and magazines.",
+    "items": [
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Golden State Theatre’s restored lobby is a step into the architectural wonders of its time",
+        "date": "November 12, 2026",
+        "author": "Agata Popęda",
+        "summary": "Lisa’s crew brings the theatre lobby’s walls and ceiling back to their original 1926 design, with the mezzanine next on her wish list.",
+        "url": "https://www.montereycountynow.com/people/831/golden-state-theatre-s-restored-lobby-is-a-step-into-the-architectural-wonders-of-its/article_e73f06bb-636f-48fa-9896-43c2f5a0a913.html",
+        "photo": "images/press/golden-state-theatre-lobby.jpg"
+      },
+      {
+        "outlet": "The Carmel Pine Cone",
+        "headline": "",
+        "date": "August 28, 2026",
+        "author": "",
+        "summary": "An artist spotlight on Lisa and her work, on page 27A of the August 28 edition.",
+        "url": "https://carmelpinecone.com/260828PC.pdf#page=27",
+        "photo": "images/press/screenshot-2026-11-29-at-1-47-58-pm.jpg"
+      },
+      {
+        "outlet": "Carmel Magazine",
+        "headline": "The Cypress Inn Embarks Upon a Thoughtful Remodel",
+        "date": "Spring 2026",
+        "author": "Brett Wilbur",
+        "summary": "On the Cypress Inn’s phased remodel, with Lisa’s trompe l’oeil wall art bringing whimsy to the bar.",
+        "url": "https://e-digitaledition.com/carmel_magazine/Spring-2026/90/",
+        "photo": "",
+        "scans": [
+          "images/press/carmel-magazine-spring-2026-cypress-inn.jpg"
+        ]
+      },
+      {
+        "outlet": "Carmel Magazine",
+        "headline": "Breathing New Life Into a Carmel Legend",
+        "date": "Fall 2025",
+        "author": "Michael Chatfield",
+        "summary": "The magazine’s story on the reborn Hog’s Breath Inn, photographed with the patio mural and Eastwood-themed art by Lisa’s team.",
+        "url": "https://carmelmagazine.com/25fa/breathing-new-life-into-a-carmel-legend",
+        "photo": "images/press/hogs-breath-inn-patio-mural.jpg",
+        "scans": [
+          "images/press/carmel-magazine-fall-2025-page-4.jpg",
+          "images/press/carmel-magazine-fall-2025-page-1.jpg",
+          "images/press/carmel-magazine-fall-2025-page-2.jpg",
+          "images/press/carmel-magazine-fall-2025-page-3.jpg"
+        ]
+      },
+      {
+        "outlet": "Edible Monterey Bay",
+        "headline": "Hog’s Breath Inn—‘Tribute, Not Reinvention’—Soft Opens",
+        "date": "August 2025",
+        "author": "Mark C. Anderson",
+        "summary": "Credits Lisa Haas Design with the refreshed murals and artwork, the touched-up historic sign, and a stencil that nods to the year the Hog’s Breath opened.",
+        "url": "https://ediblemontereybay.com/blog/hogs-breath-inn-tribute-not-reinvention-soft-opens/",
+        "photo": "images/press/hogs-breath-inn-sign.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Salinas is the mural capital of Monterey County, with free, public art adorning walls all over town",
+        "date": "July 31, 2025",
+        "author": "Agata Popęda",
+        "summary": "A cover story on the murals of Salinas. Lisa’s art deco fox on the back of the Fox Theater is the cover photo.",
+        "url": "https://www.montereycountynow.com/news/cover/salinas-is-the-mural-capital-of-monterey-county-with-free-public-art-adorning-walls-all/article_72e4fb22-02b7-4b30-a048-e24450c43612.html",
+        "photo": "images/press/fox-theater-mural-trees.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "A giant fox mural now graces the Fox Theater, part of a Salinas City Center Improvement Association initiative",
+        "date": "March 20, 2025",
+        "author": "Sara Rubin",
+        "summary": "On the Fox Theater mural in downtown Salinas: Lisa’s largest mural to date, painted in about two weeks.",
+        "url": "https://www.montereycountynow.com/blogs/arts_culture_blog/a-giant-fox-mural-now-graces-the-fox-theater-part-of-a-salinas-city-center/article_3222fa4b-4b48-4724-b6fc-0bee355dcaaa.html",
+        "photo": "images/press/fox-theater-mural.jpg"
+      },
+      {
+        "outlet": "Edible Monterey Bay",
+        "headline": "Seaside Rising",
+        "date": "Spring 2020",
+        "author": "Mark C. Anderson",
+        "summary": "Points to the humpback whale mural, painted by Lisa with Maryia Hryharenka and Hanif Wondir, as the most visible sign of Seaside’s neighborhood revival.",
+        "url": "https://ediblemontereybay.com/online-magazine/spring-2020/seaside-rising/",
+        "photo": "murals/whale-reef.jpg"
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "The Lisa Haas Design and Paint team beautifies homes with exuberance",
+        "date": "April 28, 2016",
+        "author": "Ivan Garcia",
+        "summary": "A People (831) profile of Lisa and her crew of decorative painters.",
+        "url": "https://www.montereycountynow.com/people/831/the-lisa-haas-design-and-paint-team-beautifies-homes-with-exuberance/article_56fe4984-0ccf-11e6-8004-7309c6f7fe04.html",
+        "photo": "hand-painting/img-e5407-1.jpg"
+      },
+      {
+        "outlet": "Monterey Bay Adventures",
+        "headline": "Paint Queen",
+        "date": "Fall 2010",
+        "author": "Kathryn McKenzie Nichols",
+        "summary": "A four-page feature on Lisa, her crew of artists and painting contractors, and the finishes they create around the Peninsula.",
+        "url": "",
+        "photo": "",
+        "scans": [
+          "images/press/paint-queen-fall-2010-page-1.jpg",
+          "images/press/paint-queen-fall-2010-page-2.jpg",
+          "images/press/paint-queen-fall-2010-page-3.jpg",
+          "images/press/paint-queen-fall-2010-page-4.jpg"
+        ]
+      },
+      {
+        "outlet": "Monterey County Weekly",
+        "headline": "Faux-finish artists make any wall look like a fantasy-come-true",
+        "date": "",
+        "author": "",
+        "summary": "An Image Makers feature on Lisa and Natalie Taggart and the faux finishes, painted cabinetry and custom details they create for local homes.",
+        "url": "https://www.montereycountynow.com/news/local_news/faux-finish-artists-make-any-wall-look-like-a-fantasy-come-true/article_badee594-c6f9-560f-8f82-0573c5548efc.html",
+        "photo": "textures/img-3787.jpg"
       }
     ]
   }

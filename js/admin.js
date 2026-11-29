@@ -390,7 +390,7 @@
         changes.push({ path: f.path, bytes: bytes });
       }
       Object.keys(remote).forEach(function (p) {
-        if (!keep[p] && !/^(CNAME|\.nojekyll|\.gitignore|\.github\/)/.test(p) && !/(^|\/)\.DS_Store$/.test(p)) changes.push({ path: p, del: true });
+        if (!keep[p] && !/^CNAME$/.test(p) && !/(^|\/)\./.test(p)) changes.push({ path: p, del: true });   // never delete hidden files (.nojekyll, .gitattributes…): the folder walk skips them
       });
       if (!changes.length) { log("Nothing to publish: GitHub already matches the folder."); toast("Already published."); return; }
       var ups = changes.filter(function (c) { return !c.del; }).length, dels = changes.length - ups;
@@ -453,7 +453,7 @@
       if (m.page === "gallery" && m.slug && m.slug !== st.slug) { st.slug = m.slug; $("gallerySelect").value = m.slug; renderPhotos(); showTab("photos"); }
     } else if (m.type === "edit") {
       var cur = getPath(st.site, m.path);
-      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } if (/^reviews\./.test(m.path)) renderReviewsAdmin(); }
+      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } if (/^reviews\./.test(m.path)) renderReviewsAdmin(); if (/^press\./.test(m.path)) renderPressAdmin(); }
     } else if (m.type === "select") {
       st.slug = m.slug; $("gallerySelect").value = m.slug;
       st.selected = { slug: m.slug, kind: m.kind, index: localIndexFromCombined(m.slug, m.kind, m.file) };
@@ -723,12 +723,15 @@
       if ((m = /^services\.terms\.(\d+)$/.exec(ref.path))) return "Services › terms, paragraph " + (+m[1] + 1);
       if ((m = /^reviews\.items\.(\d+)\.(\w+)$/.exec(ref.path))) { var rv = (((st.site.reviews || {}).items) || [])[+m[1]]; return "Reviews › " + (rv ? rv.name : "review " + (+m[1] + 1)) + " › " + ({ text: "words", name: "name", project: "project" }[m[2]] || m[2]); }
       if (/^reviews\./.test(ref.path)) return "Reviews › " + ref.path.split(".").pop();
+      if ((m = /^press\.items\.(\d+)\.(\w+)$/.exec(ref.path))) { var pa = (((st.site.press || {}).items) || [])[+m[1]]; return "Press › " + (pa ? (pa.headline || pa.outlet || "article " + (+m[1] + 1)) : "article " + (+m[1] + 1)) + " › " + ({ outlet: "publication", headline: "headline", date: "date", author: "writer", summary: "summary" }[m[2]] || m[2]); }
+      if (/^press\./.test(ref.path)) return "Press › " + ref.path.split(".").pop();
       return ref.path;
     }
     if (ref.kind === "photo") return "Gallery “" + titleFor(ref.slug) + "” › photo " + (ref.index + 1) + " (" + ref.file + (ref.source === "legacy" ? ", old site" : "") + ")";
     if (ref.kind === "gallery") return "Home › gallery tile “" + titleFor(ref.slug) + "”";
+    if (ref.kind === "press") { var pz = (((st.site.press || {}).items) || [])[ref.index]; return "Press › " + (pz ? (pz.headline || pz.outlet || "article " + (ref.index + 1)) : "article " + (ref.index + 1)); }
     if (ref.kind === "review") { var r2 = (((st.site.reviews || {}).items) || [])[ref.index]; return "Reviews › " + (r2 ? r2.name : "review " + (ref.index + 1)); }
-    var page = { index: "Home", gallery: "Gallery “" + titleFor(ref.pageSlug || "") + "”", services: "Services", contact: "Contact", reviews: "Reviews" }[ref.page] || ref.page;
+    var page = { index: "Home", gallery: "Gallery “" + titleFor(ref.pageSlug || "") + "”", services: "Services", contact: "Contact", reviews: "Reviews", press: "Press" }[ref.page] || ref.page;
     return page + " › " + (ref.text ? "“" + ref.text + "”" : (ref.cls || ref.tag));
   }
   function setNoteMode(on) {
@@ -832,14 +835,52 @@
   function renderHero() {
     var list = $("heroList"); list.innerHTML = "";
     (st.site.heroPhotos || []).forEach(function (ref, i) {
-      var item = el("div", { class: "hero-item", draggable: "true" }, [el("img", { src: heroSrc(ref), alt: "" }), el("small", { text: ref }), el("button", { class: "x", type: "button", title: "Remove", text: "✕", onclick: function () { st.site.heroPhotos.splice(i, 1); touchContent(); renderHero(); sendRender(); } })]);
+      var item = el("div", { class: "hero-item", draggable: "true" }, [el("img", { src: heroSrc(ref), alt: "" }), el("small", { text: ref }), el("button", { class: "x", type: "button", title: "Remove from the slideshow", text: "✕", onclick: function () { removeHero(i); } })]);
       item.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/hero", String(i)); });
       item.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("text/hero") >= 0) e.preventDefault(); });
       item.addEventListener("drop", function (e) { var from = +e.dataTransfer.getData("text/hero"); if (isNaN(from) || from === i) return; e.preventDefault(); var a = st.site.heroPhotos; a.splice(i, 0, a.splice(from, 1)[0]); touchContent(); renderHero(); sendRender(); });
       list.appendChild(item);
     });
-    if (!(st.site.heroPhotos || []).length) list.appendChild(el("p", { class: "hint", text: "No slideshow photos: the statement sits on a plain plum background." }));
+    if (!(st.site.heroPhotos || []).length) list.appendChild(el("p", { class: "hint", text: "No slideshow photos yet: the home page starts with the logo and your statement." }));
   }
+  var HERO_DIR = "images/site/slideshow/";
+  function removeHero(i) {
+    var ref = st.site.heroPhotos.splice(i, 1)[0]; touchContent();
+    // a photo kept only for the slideshow is deleted from its folder on save
+    if (ref && ref.indexOf(HERO_DIR) === 0 && st.site.heroPhotos.indexOf(ref) < 0) {
+      if (st.dirty[ref] && st.dirty[ref].blob) { delete st.dirty[ref]; if (st.blobUrls[ref]) { URL.revokeObjectURL(st.blobUrls[ref]); delete st.blobUrls[ref]; } updateStatus(); }
+      else markDirty(ref, { del: true });
+    }
+    renderHero(); sendRender();
+  }
+  async function addHeroFiles(fileList) {
+    var files = Array.prototype.filter.call(fileList, function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name); });
+    if (!files.length) return;
+    st.site.heroPhotos = st.site.heroPhotos || [];
+    var taken = {}; st.site.heroPhotos.forEach(function (r) { taken[r.toLowerCase()] = 1; });
+    var added = 0, failed = [];
+    for (var i = 0; i < files.length; i++) {
+      $("status").textContent = "Preparing slideshow photo " + (i + 1) + " of " + files.length + "\u2026";
+      try {
+        var img = await decode(files[i]); var full = await toJpeg(img, MAX_SIDE, 0.86); if (img.close) img.close();
+        var base = safeFileName(files[i].name), name = base + ".jpg", n = 2;
+        while (taken[(HERO_DIR + name).toLowerCase()]) name = base + "-" + (n++) + ".jpg";
+        var p = HERO_DIR + name; taken[p.toLowerCase()] = 1;
+        markDirty(p, { blob: full }); st.blobUrls[p] = URL.createObjectURL(full);
+        st.site.heroPhotos.push(p); added++;
+      } catch (e) { failed.push(files[i].name); }
+    }
+    if (added) touchContent();
+    renderHero(); sendRender(); updateStatus();
+    if (failed.length) toast("Could not add: " + failed.join(", "), true); else toast(added + " added to the slideshow. Press Save to keep them.");
+  }
+  (function () {
+    var dz = $("heroDrop"); if (!dz) return;
+    ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { if (e.dataTransfer && e.dataTransfer.types.indexOf("Files") >= 0) { e.preventDefault(); dz.classList.add("over"); } }); });
+    ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function (e) { dz.classList.remove("over"); }); });
+    dz.addEventListener("drop", function (e) { if (e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addHeroFiles(e.dataTransfer.files); } });
+    $("heroInput").addEventListener("change", function (e) { addHeroFiles(e.target.files); e.target.value = ""; });
+  })();
   function addHero(slug, kind, name) {
     st.site.heroPhotos = st.site.heroPhotos || [];
     var ref = slug + "/" + name;
@@ -890,6 +931,150 @@
     R.items = R.items || []; R.items.unshift({ name: "New review", source: "Google", rating: 5, date: String(new Date().getFullYear()), project: "", text: "" });
     touchContent(); renderReviewsAdmin(); sendRender(); go("reviews.html"); toast("Added at the top. Click its words on the Reviews page to paste them.");
   });
+  // press
+  var PRESS_DIR = "images/press/";
+  function pressData() {
+    var PR = st.site.press = st.site.press || { heading: "Press", intro: "", items: [] };
+    PR.items = PR.items || [];
+    return PR;
+  }
+  function pressSrc(ref, thumb) {
+    if (!ref) return "";
+    if (ref.indexOf(PRESS_DIR) === 0) {
+      var p = thumb && !/\.pdf$/i.test(ref) ? ref.replace(PRESS_DIR, PRESS_DIR + "thumbs/") : ref;
+      if (st.blobUrls[p]) return st.blobUrls[p];
+      if (st.blobUrls[ref]) return st.blobUrls[ref];
+      return (st.dir || !st.gh.siteUrl) ? p : st.gh.siteUrl.replace(/\/?$/, "/") + p;
+    }
+    return heroSrc(ref);
+  }
+  function pressRefCount(ref) {
+    var n = 0;
+    pressData().items.forEach(function (it) { if (it.photo === ref) n++; (it.scans || []).forEach(function (s) { if (s === ref) n++; }); });
+    return n;
+  }
+  // forget a press file that nothing uses any more (deleted from the folder on save)
+  function dropPressFile(ref) {
+    if (!ref || ref.indexOf(PRESS_DIR) !== 0 || pressRefCount(ref) > 0) return;
+    [ref, /\.pdf$/i.test(ref) ? null : ref.replace(PRESS_DIR, PRESS_DIR + "thumbs/")].forEach(function (p) {
+      if (!p) return;
+      if (st.dirty[p] && st.dirty[p].blob) { delete st.dirty[p]; if (st.blobUrls[p]) { URL.revokeObjectURL(st.blobUrls[p]); delete st.blobUrls[p]; } }
+      else markDirty(p, { del: true });
+    });
+    updateStatus();
+  }
+  function pressName(file, ext) {
+    var base = safeFileName(file.name), taken = {};
+    pressData().items.forEach(function (it) { [it.photo].concat(it.scans || []).forEach(function (r) { if (r) taken[r.toLowerCase()] = 1; }); });
+    Object.keys(st.dirty).forEach(function (p) { taken[p.toLowerCase()] = 1; });
+    var name = base + ext, n = 2;
+    while (taken[(PRESS_DIR + name).toLowerCase()]) name = base + "-" + (n++) + ext;
+    return PRESS_DIR + name;
+  }
+  // kind: "photo" (one picture of the work) or "scans" (pages of the article; images or PDFs)
+  async function addPressFiles(item, fileList, kind) {
+    var files = Array.prototype.filter.call(fileList, function (f) {
+      return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(f.name) || (kind === "scans" && (/pdf/.test(f.type) || /\.pdf$/i.test(f.name)));
+    });
+    if (!files.length) { toast(kind === "photo" ? "Choose a photo (JPG, PNG or HEIC)." : "Choose photos, scans or PDFs of the article.", true); return; }
+    if (kind === "photo") files = files.slice(0, 1);
+    var added = [], failed = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      $("status").textContent = "Preparing " + (i + 1) + " of " + files.length + "…";
+      try {
+        if (/\.pdf$/i.test(f.name) || /pdf/.test(f.type)) {
+          var pp = pressName(f, ".pdf");
+          markDirty(pp, { blob: f }); st.blobUrls[pp] = URL.createObjectURL(f); added.push(pp);
+          continue;
+        }
+        var img = await decode(f);
+        var full = await toJpeg(img, kind === "photo" ? 1600 : MAX_SIDE, kind === "photo" ? 0.86 : 0.88);
+        var thumb = await toJpeg(img, kind === "photo" ? 720 : 480, 0.82);
+        if (img.close) img.close();
+        var p = pressName(f, ".jpg"), tp = p.replace(PRESS_DIR, PRESS_DIR + "thumbs/");
+        markDirty(p, { blob: full }); markDirty(tp, { blob: thumb });
+        st.blobUrls[p] = URL.createObjectURL(full); st.blobUrls[tp] = URL.createObjectURL(thumb);
+        added.push(p);
+      } catch (e) { failed.push(f.name + " — " + e.message); }
+    }
+    if (added.length) {
+      if (kind === "photo") { var old = item.photo; item.photo = added[0]; dropPressFile(old); }
+      else item.scans = (item.scans || []).concat(added);
+      touchContent();
+    }
+    renderPressAdmin(); sendRender(); updateStatus();
+    if (failed.length) toast("Could not add: " + failed.join("; "), true);
+    else if (added.length) toast((kind === "photo" ? "Photo added" : added.length + (added.length === 1 ? " page" : " pages") + " added") + ". Press Save to keep " + (added.length === 1 && kind === "photo" ? "it" : "them") + ".");
+  }
+  function pressFilePicker(label, accept, multiple, onFiles) {
+    var input = el("input", { type: "file", accept: accept, hidden: "" });
+    if (multiple) input.multiple = true;
+    input.addEventListener("change", function (e) { if (e.target.files.length) onFiles(e.target.files); e.target.value = ""; });
+    return el("label", { class: "btn small" }, [label, input]);
+  }
+  function renderPressAdmin() {
+    var list = $("pressList"); if (!list) return; list.innerHTML = "";
+    var PR = pressData();
+    function changed(rerender) { touchContent(); if (rerender !== false) renderPressAdmin(); sendRender(); }
+    PR.items.forEach(function (it, i) {
+      function field(key, ph, type) {
+        return el("input", { type: type || "text", value: it[key] || "", placeholder: ph, "aria-label": ph, onchange: function (e) { it[key] = e.target.value.trim(); changed(false); } });
+      }
+      var photoBox = el("div", { class: "pr-admin-photo" }, it.photo ? [
+        el("img", { src: pressSrc(it.photo, true), alt: "" }),
+        el("button", { class: "x", type: "button", title: "Remove this photo", text: "✕", onclick: function () { var old = it.photo; it.photo = ""; dropPressFile(old); changed(); } })
+      ] : [el("span", { class: "muted", text: "No photo" })]);
+      var scans = el("div", { class: "pr-admin-scans" }, (it.scans || []).map(function (s, k) {
+        var thumb = /\.pdf$/i.test(s) ? el("span", { class: "pdf", text: "PDF" }) : el("img", { src: pressSrc(s, true), alt: "" });
+        var cell = el("div", { class: "pr-admin-scan", draggable: "true", title: s.split("/").pop() + " — drag to reorder" }, [thumb,
+          el("button", { class: "x", type: "button", title: "Remove this page", text: "✕", onclick: function () { it.scans.splice(k, 1); if (!it.scans.length) delete it.scans; dropPressFile(s); changed(); } })]);
+        cell.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/prscan", i + ":" + k); });
+        cell.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("text/prscan") >= 0) e.preventDefault(); });
+        cell.addEventListener("drop", function (e) {
+          var v = (e.dataTransfer.getData("text/prscan") || "").split(":"); if (+v[0] !== i || isNaN(+v[1]) || +v[1] === k) return;
+          e.preventDefault(); it.scans.splice(k, 0, it.scans.splice(+v[1], 1)[0]); changed();
+        });
+        return cell;
+      }));
+      var card = el("div", { class: "pr-admin" + (it.hidden ? " is-hidden" : "") }, [
+        el("div", { class: "pr-admin-main" }, [
+          el("div", { class: "pr-admin-row" }, [field("outlet", "Publication"), field("date", "Date, e.g. March 2025")]),
+          field("headline", "Headline"),
+          el("div", { class: "pr-admin-row" }, [field("author", "Writer"), field("url", "Link to the article (https://…)", "url")]),
+          el("textarea", { rows: "2", placeholder: "One or two sentences about the article", "aria-label": "Summary", onchange: function (e) { it.summary = e.target.value.trim(); changed(false); } }, [it.summary || ""]),
+          el("div", { class: "pr-admin-media" }, [
+            el("div", null, [el("small", { class: "muted", text: "Photo of the work" }), photoBox,
+              pressFilePicker(it.photo ? "Replace photo…" : "Add photo…", "image/*", false, function (files) { addPressFiles(it, files, "photo"); })]),
+            el("div", null, [el("small", { class: "muted", text: "Scanned pages" + ((it.scans || []).length ? " (" + it.scans.length + ")" : "") }), scans,
+              pressFilePicker("Add pages…", "image/*,application/pdf,.pdf", true, function (files) { addPressFiles(it, files, "scans"); })])
+          ])
+        ]),
+        el("div", { class: "rv-admin-ctl" }, [
+          el("button", { class: "x", type: "button", title: "Move up", text: "▲", onclick: function () { if (i > 0) { PR.items.splice(i - 1, 0, PR.items.splice(i, 1)[0]); changed(); } } }),
+          el("button", { class: "x", type: "button", title: "Move down", text: "▼", onclick: function () { if (i < PR.items.length - 1) { PR.items.splice(i + 1, 0, PR.items.splice(i, 1)[0]); changed(); } } }),
+          el("button", { class: "x", type: "button", title: it.hidden ? "Show on the site" : "Hide from the site", text: it.hidden ? "○" : "●", onclick: function () { if (it.hidden) delete it.hidden; else it.hidden = true; changed(); } }),
+          el("button", { class: "x", type: "button", title: "Delete this article", text: "✕", onclick: function () {
+            if (!confirm("Delete “" + (it.headline || it.outlet || "this article") + "” from the Press page?")) return;
+            PR.items.splice(i, 1); [it.photo].concat(it.scans || []).forEach(dropPressFile); changed();
+          } })
+        ])
+      ]);
+      // drop photos straight onto an article to add them as pages
+      card.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("Files") >= 0) { e.preventDefault(); card.classList.add("over"); } });
+      card.addEventListener("dragleave", function () { card.classList.remove("over"); });
+      card.addEventListener("drop", function (e) { card.classList.remove("over"); if (e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addPressFiles(it, e.dataTransfer.files, "scans"); } });
+      list.appendChild(card);
+    });
+    if (!PR.items.length) list.appendChild(el("p", { class: "hint", text: "No articles yet." }));
+  }
+  $("pressAdd").addEventListener("click", function () {
+    var PR = pressData();
+    PR.items.unshift({ outlet: "", headline: "", date: String(new Date().getFullYear()), author: "", summary: "", url: "", photo: "" });
+    touchContent(); renderPressAdmin(); sendRender(); go("press.html");
+    toast("Added at the top. Fill it in here, or click its words on the Press page.");
+    var first = $("pressList").querySelector("input"); if (first) first.focus();
+  });
   $("navAdd").addEventListener("click", function () { st.site.nav = st.site.nav || []; st.site.nav.push({ label: "New page", href: "new-page.html" }); touchContent(); renderNav(); });
   ["linkHouzz", "linkFacebook", "linkPress"].forEach(function (id) {
     $(id).addEventListener("change", function (e) { st.site.links = st.site.links || {}; st.site.links[id.replace("link", "").toLowerCase()] = e.target.value.trim(); touchContent(); sendRender(); });
@@ -904,7 +1089,7 @@
 
   /* ---------------- boot ---------------- */
   function renderAllPanels() {
-    fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav(); renderReviewsAdmin();
+    fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav(); renderReviewsAdmin(); renderPressAdmin();
     $("logoPreview").src = st.blobUrls[st.site.logo] || st.site.logo || "";
     $("linkHouzz").value = (st.site.links || {}).houzz || ""; $("linkFacebook").value = (st.site.links || {}).facebook || ""; $("linkPress").value = (st.site.links || {}).press || "";
   }

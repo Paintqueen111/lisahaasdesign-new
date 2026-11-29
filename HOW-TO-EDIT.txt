@@ -64,6 +64,14 @@ WHAT IS IN THIS FOLDER
   images/site/               logo and photos for text pages
   notes.json                 your notes for Claude
 
+PRESS PAGE
+----------
+  Editor > Press (top bar) shows the page; click any words on it to edit.
+  Settings > Press page: Add article, paste the link, Add photo (a photo of
+  the work), Add pages (scans, screenshots or a PDF of the clipping; you can
+  also drag them straight onto an article). Drag pages to put them in order.
+  The date decides which year an article sits under. Press Save.
+
 ADDING A PAGE
 -------------
   Duplicate page-template.html, rename it (about.html), open it in a text
