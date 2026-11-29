@@ -157,7 +157,56 @@
     st.site = w.SITE || {}; st.photos = w.PHOTOS || {}; st.legacy = w.LEGACY || { base: "", sets: {} }; st.captions = w.CAPTIONS || {};
     if (files["notes.json"]) { try { st.notes = JSON.parse(files["notes.json"]); } catch (e) {} }
     st.dirty = {}; st.blobUrls = {};
+    snapshot();
   }
+  // What the editor last loaded/saved, so outside changes (e.g. made by Claude) can be merged, not overwritten.
+  var DATA = { "js/content.js": ["SITE", "site"], "js/photos.js": ["PHOTOS", "photos"], "js/captions.js": ["CAPTIONS", "captions"], "js/legacy-photos.js": ["LEGACY", "legacy"] };
+  st.orig = {}; st.diskMtime = {};
+  function snapshot() { Object.keys(DATA).forEach(function (p) { st.orig[p] = clone(st[DATA[p][1]] || {}); }); }
+  async function fsMtime(path) {
+    try { var i = path.lastIndexOf("/"), d = i >= 0 ? await fsDir(path.slice(0, i)) : st.dir; return (await (await d.getFileHandle(path.slice(i + 1))).getFile()).lastModified; } catch (e) { return 0; }
+  }
+  async function recordMtimes() { for (var p in DATA) st.diskMtime[p] = await fsMtime(p); }
+  async function changedOnDisk() {
+    var out = [];
+    for (var p in DATA) { var m = await fsMtime(p); if (m && st.diskMtime[p] && m !== st.diskMtime[p]) out.push(p); }
+    return out;
+  }
+  // Keep the newer file from disk, and put back only the parts changed in the editor.
+  function mergeKeys(disk, cur, orig) {
+    var out = clone(disk || {});
+    var keys = {}; Object.keys(cur || {}).concat(Object.keys(orig || {})).forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (JSON.stringify((cur || {})[k]) === JSON.stringify((orig || {})[k])) return;   // untouched here
+      if (cur && k in cur) out[k] = clone(cur[k]); else delete out[k];
+    });
+    return out;
+  }
+  async function mergeOutsideChanges() {
+    var changed = await changedOnDisk();
+    for (var i = 0; i < changed.length; i++) {
+      var p = changed[i], g = DATA[p], w = {};
+      try { new Function("window", await fsReadText(p))(w); } catch (e) { continue; }
+      var disk = w[g[0]]; if (!disk) continue;
+      var cur = st[g[1]], orig = st.orig[p];
+      if (p === "js/legacy-photos.js") {
+        var merged = clone(disk); merged.sets = mergeKeys(disk.sets, cur.sets, orig.sets);
+        if (cur.base !== orig.base) merged.base = cur.base;
+        st.legacy = merged;
+      } else st[g[1]] = mergeKeys(disk, cur, orig);
+      if (!st.dirty[p]) markDirty(p, { text: p === "js/content.js" ? serContent : p === "js/photos.js" ? serPhotos : p === "js/captions.js" ? serCaptions : serLegacy });
+      log("Combined your edits with newer changes found in " + p + ".");
+    }
+    return changed.length;
+  }
+  async function refreshIfChanged() {
+    if (!st.dir || st.busy || dirtyCount()) return;
+    var changed = await changedOnDisk();
+    if (!changed.length) return;
+    try { await loadFromDir(); afterLoad("Loaded the newest saved version of the site."); } catch (e) {}
+  }
+  window.addEventListener("focus", function () { refreshIfChanged(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshIfChanged(); });
   async function loadFromDir() {
     var names = ["js/content.js", "js/photos.js", "js/captions.js", "js/legacy-photos.js", "notes.json"];
     var files = {};
@@ -168,6 +217,7 @@
     files["js/photos.js"] = files["js/photos.js"] || "window.PHOTOS={};";
     files["js/captions.js"] = files["js/captions.js"] || "window.CAPTIONS={};";
     applyLoaded(files);
+    await recordMtimes();
   }
   async function loadFromGitHub() {
     var names = ["js/content.js", "js/photos.js", "js/captions.js", "js/legacy-photos.js", "notes.json"];
@@ -363,6 +413,7 @@
     var paths = Object.keys(st.dirty);
     try {
       if (st.dir) {
+        if (await mergeOutsideChanges()) { paths = Object.keys(st.dirty); toast("Newer changes were found in the folder and combined with yours."); }
         for (var i = 0; i < paths.length; i++) {
           var d = st.dirty[paths[i]];
           if (d.del) await fsDelete(paths[i]);
@@ -375,6 +426,7 @@
         await ghCommit(files, "Site editor: " + (what ? what + " photo" + (what === 1 ? "" : "s") + " and " : "") + "content update", function (n, total, p) { $("status").textContent = "Saving " + n + " / " + total + "…"; });
       } else { toast("Choose where to save in Settings first.", true); return; }
       st.dirty = {};
+      snapshot(); if (st.dir) await recordMtimes();
       Object.keys(st.blobUrls).forEach(function (p) { URL.revokeObjectURL(st.blobUrls[p]); });
       st.blobUrls = {};
       toast(st.dir ? "Saved to the site folder." : "Saved and published. Live in about a minute.");
@@ -401,7 +453,7 @@
       if (m.page === "gallery" && m.slug && m.slug !== st.slug) { st.slug = m.slug; $("gallerySelect").value = m.slug; renderPhotos(); showTab("photos"); }
     } else if (m.type === "edit") {
       var cur = getPath(st.site, m.path);
-      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } }
+      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } if (/^reviews\./.test(m.path)) renderReviewsAdmin(); }
     } else if (m.type === "select") {
       st.slug = m.slug; $("gallerySelect").value = m.slug;
       st.selected = { slug: m.slug, kind: m.kind, index: localIndexFromCombined(m.slug, m.kind, m.file) };
@@ -669,11 +721,14 @@
       if ((m = /^services\.items\.(\d+)$/.exec(ref.path))) return "Services › list item " + (+m[1] + 1) + (ref.text ? " (“" + ref.text + "…”)" : "");
       if ((m = /^services\.rates\.(\d+)\.(label|value|note)$/.exec(ref.path))) { var r = ((st.site.services || {}).rates || [])[+m[1]]; return "Services › rates › " + (r ? r.label : m[1]) + " › " + m[2]; }
       if ((m = /^services\.terms\.(\d+)$/.exec(ref.path))) return "Services › terms, paragraph " + (+m[1] + 1);
+      if ((m = /^reviews\.items\.(\d+)\.(\w+)$/.exec(ref.path))) { var rv = (((st.site.reviews || {}).items) || [])[+m[1]]; return "Reviews › " + (rv ? rv.name : "review " + (+m[1] + 1)) + " › " + ({ text: "words", name: "name", project: "project" }[m[2]] || m[2]); }
+      if (/^reviews\./.test(ref.path)) return "Reviews › " + ref.path.split(".").pop();
       return ref.path;
     }
     if (ref.kind === "photo") return "Gallery “" + titleFor(ref.slug) + "” › photo " + (ref.index + 1) + " (" + ref.file + (ref.source === "legacy" ? ", old site" : "") + ")";
     if (ref.kind === "gallery") return "Home › gallery tile “" + titleFor(ref.slug) + "”";
-    var page = { index: "Home", gallery: "Gallery “" + titleFor(ref.pageSlug || "") + "”", services: "Services", contact: "Contact" }[ref.page] || ref.page;
+    if (ref.kind === "review") { var r2 = (((st.site.reviews || {}).items) || [])[ref.index]; return "Reviews › " + (r2 ? r2.name : "review " + (ref.index + 1)); }
+    var page = { index: "Home", gallery: "Gallery “" + titleFor(ref.pageSlug || "") + "”", services: "Services", contact: "Contact", reviews: "Reviews" }[ref.page] || ref.page;
     return page + " › " + (ref.text ? "“" + ref.text + "”" : (ref.cls || ref.tag));
   }
   function setNoteMode(on) {
@@ -802,6 +857,39 @@
       ]));
     });
   }
+  // reviews
+  function renderReviewsAdmin() {
+    var list = $("reviewList"); if (!list) return; list.innerHTML = "";
+    var R = st.site.reviews = st.site.reviews || { heading: "Reviews", intro: "", sources: [], items: [] };
+    R.items = R.items || [];
+    function changed() { touchContent(); renderReviewsAdmin(); sendRender(); }
+    R.items.forEach(function (r, i) {
+      var row = el("div", { class: "rv-admin" + (r.hidden ? " is-hidden" : "") }, [
+        el("div", { class: "rv-admin-main" }, [
+          el("input", { type: "text", value: r.name || "", placeholder: "Name", onchange: function (e) { r.name = e.target.value.trim(); changed(); } }),
+          el("div", { class: "rv-admin-row" }, [
+            el("select", { onchange: function (e) { r.source = e.target.value; changed(); } }, ["Houzz", "Google", "Houzz & Google", "Yelp", "Facebook", "Email", "Other"].map(function (o) { var op = el("option", { value: o, text: o }); if (o === r.source) op.selected = true; return op; })),
+            el("select", { title: "Stars", onchange: function (e) { r.rating = +e.target.value; changed(); } }, [5, 4, 3, 2, 1].map(function (n) { var op = el("option", { value: n, text: n + "\u2605" }); if (n === +r.rating) op.selected = true; return op; })),
+            el("input", { type: "text", value: r.date || "", placeholder: "Date", onchange: function (e) { r.date = e.target.value.trim(); changed(); } })
+          ]),
+          el("input", { type: "text", value: r.project || "", placeholder: "Project (optional)", onchange: function (e) { r.project = e.target.value.trim(); changed(); } }),
+          el("div", { class: "muted", text: r.text ? (r.text.length > 70 ? r.text.slice(0, 70) + "\u2026" : r.text) : "No words yet \u2014 paste them on the Reviews page" })
+        ]),
+        el("div", { class: "rv-admin-ctl" }, [
+          el("button", { class: "x", type: "button", title: "Move up", text: "\u25b2", onclick: function () { if (i > 0) { R.items.splice(i - 1, 0, R.items.splice(i, 1)[0]); changed(); } } }),
+          el("button", { class: "x", type: "button", title: "Move down", text: "\u25bc", onclick: function () { if (i < R.items.length - 1) { R.items.splice(i + 1, 0, R.items.splice(i, 1)[0]); changed(); } } }),
+          el("button", { class: "x", type: "button", title: r.hidden ? "Show on the site" : "Hide from the site", text: r.hidden ? "\u25cb" : "\u25cf", onclick: function () { if (r.hidden) delete r.hidden; else r.hidden = true; changed(); } }),
+          el("button", { class: "x", type: "button", title: "Delete this review", text: "\u2715", onclick: function () { if (confirm("Delete the review from " + (r.name || "this reviewer") + "?")) { R.items.splice(i, 1); changed(); } } })
+        ])
+      ]);
+      list.appendChild(row);
+    });
+  }
+  $("reviewAdd").addEventListener("click", function () {
+    var R = st.site.reviews = st.site.reviews || { heading: "Reviews", intro: "", sources: [], items: [] };
+    R.items = R.items || []; R.items.unshift({ name: "New review", source: "Google", rating: 5, date: String(new Date().getFullYear()), project: "", text: "" });
+    touchContent(); renderReviewsAdmin(); sendRender(); go("reviews.html"); toast("Added at the top. Click its words on the Reviews page to paste them.");
+  });
   $("navAdd").addEventListener("click", function () { st.site.nav = st.site.nav || []; st.site.nav.push({ label: "New page", href: "new-page.html" }); touchContent(); renderNav(); });
   ["linkHouzz", "linkFacebook", "linkPress"].forEach(function (id) {
     $(id).addEventListener("change", function (e) { st.site.links = st.site.links || {}; st.site.links[id.replace("link", "").toLowerCase()] = e.target.value.trim(); touchContent(); sendRender(); });
@@ -816,7 +904,7 @@
 
   /* ---------------- boot ---------------- */
   function renderAllPanels() {
-    fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav();
+    fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav(); renderReviewsAdmin();
     $("logoPreview").src = st.blobUrls[st.site.logo] || st.site.logo || "";
     $("linkHouzz").value = (st.site.links || {}).houzz || ""; $("linkFacebook").value = (st.site.links || {}).facebook || ""; $("linkPress").value = (st.site.links || {}).press || "";
   }
@@ -837,6 +925,6 @@
     if (!window.showDirectoryPicker) $("pickDir").title = "Not available in this browser";
   }
   // for troubleshooting from the browser console
-  window.__LHD = { state: st, save: save, serialize: { content: serContent, photos: serPhotos, captions: serCaptions, legacy: serLegacy }, notesAsText: notesAsText, setDir: function (h) { st.dir = h; updateStatus(); } };
+  window.__LHD = { state: st, save: save, serialize: { content: serContent, photos: serPhotos, captions: serCaptions, legacy: serLegacy }, notesAsText: notesAsText, setDir: function (h) { st.dir = h; updateStatus(); }, loadDir: async function (h) { st.dir = h; await loadFromDir(); afterLoad(); }, refresh: refreshIfChanged };
   boot();
 })();

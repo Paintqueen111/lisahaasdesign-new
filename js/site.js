@@ -460,6 +460,81 @@
     root.appendChild(page);
   }
 
+
+  /* ---------- reviews ---------- */
+  function stars(n) {
+    n = Math.max(0, Math.min(5, Math.round(+n || 0)));
+    return h("span", { class: "stars", role: "img", "aria-label": n + " out of 5 stars" }, [
+      h("span", { class: "on", text: "★★★★★".slice(0, n) }),
+      h("span", { class: "off", text: "★★★★★".slice(0, 5 - n) })
+    ]);
+  }
+  function renderReviews(root) {
+    var R = S.reviews || {};
+    var items = (R.items || []).map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return EDIT || !x.r.hidden; });
+    document.title = "Reviews — " + S.name;
+    var srcMap = {};
+    (R.sources || []).forEach(function (s) { srcMap[s.name] = s; });
+    var summary = h("div", { class: "rv-summary" }, (R.sources || []).map(function (s, i) {
+      return h("a", { class: "rv-source", href: s.url, target: "_blank", rel: "noopener" }, [
+        h("span", { class: "rv-score", text: (+s.rating).toFixed(1) }),
+        h("span", { class: "rv-src-text" }, [stars(s.rating), h("span", { text: s.count + " reviews on " + s.name })])
+      ]);
+    }));
+    var filters = h("div", { class: "rv-filters", role: "group", "aria-label": "Show reviews from" });
+    var list = h("div", { class: "rv-list" });
+    var current = "All";
+    function draw() {
+      list.innerHTML = "";
+      items.forEach(function (x) {
+        var r = x.r, base = "reviews.items." + x.i + ".";
+        var srcs = (r.source || "").split(/\s*&\s*/);
+        if (current !== "All" && srcs.indexOf(current) < 0) return;
+        var hasText = !!(r.text && r.text.trim());
+        var text = textOrPlaceholder(r.text, "Click here and paste this review’s words");
+        var quote = (hasText || EDIT) ? editable(h("blockquote", { class: "rv-text " + text.cls, text: text.text }), base + "text", { placeholder: "Click here and paste this review’s words" }) : null;
+        var links = srcs.map(function (s) { var src = srcMap[s]; return src ? h("a", { href: r.url || src.url, target: "_blank", rel: "noopener", text: s }) : h("span", { text: s }); });
+        var meta = [];
+        links.forEach(function (l, k) { if (k) meta.push(" & "); meta.push(l); });
+        var card = h("article", { class: "rv" + (hasText ? "" : " rv-short") + (r.hidden ? " rv-hidden" : ""), "data-review": x.i }, [
+          h("div", { class: "rv-top" }, [stars(r.rating), r.project ? editable(h("span", { class: "rv-project", text: r.project }), base + "project", { single: true }) : null]),
+          quote,
+          h("footer", { class: "rv-by" }, [
+            editable(h("span", { class: "rv-name", text: r.name }), base + "name", { single: true }),
+            h("span", { class: "rv-where" }, meta.concat([r.date ? ", " + r.date : ""]))
+          ]),
+          r.hidden ? h("div", { class: "rv-flag", text: "Hidden from the site" }) : null
+        ]);
+        list.appendChild(card);
+        // long reviews: show the start, with a Read more button
+        if (quote && !EDIT) {
+          requestAnimationFrame(function () {
+            if (quote.scrollHeight > quote.clientHeight + 4) {
+              var more = h("button", { class: "rv-more", type: "button", text: "Read more", onclick: function () {
+                var open = card.classList.toggle("open"); more.textContent = open ? "Show less" : "Read more";
+              } });
+              quote.parentNode.insertBefore(more, quote.nextSibling);
+            }
+          });
+        }
+      });
+    }
+    ["All"].concat((R.sources || []).map(function (s) { return s.name; })).forEach(function (name) {
+      var b = h("button", { type: "button", class: "rv-chip", "aria-pressed": name === current ? "true" : "false", text: name, onclick: function () {
+        current = name; filters.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); draw();
+      } });
+      filters.appendChild(b);
+    });
+    var intro = textOrPlaceholder(R.intro, "A sentence to introduce your reviews");
+    root.appendChild(h("div", { class: "wrap page rv-page" }, [
+      editable(h("h1", { text: R.heading || "Reviews" }), "reviews.heading", { single: true }),
+      editable(h("p", { class: "lead " + intro.cls, text: intro.text }), "reviews.intro", { placeholder: "A sentence to introduce your reviews" }),
+      summary, filters, list,
+      R.writeUrl ? h("p", { class: "rv-write" }, [h("a", { class: "btn", href: R.writeUrl, target: "_blank", rel: "noopener", text: "Write a review on Google" })]) : null
+    ]));
+    draw();
+  }
+
   /* ---------- editor bridge ---------- */
   function currentPage() {
     var main = document.getElementById("main");
@@ -471,6 +546,8 @@
     if (ed) return { kind: "text", path: ed.getAttribute("data-edit"), text: ed.innerText.slice(0, 60) };
     var fig = target.closest("figure[data-photo]");
     if (fig) return { kind: "photo", slug: param("c"), index: +fig.getAttribute("data-photo"), file: fig.getAttribute("data-file"), source: fig.getAttribute("data-kind") };
+    var rv = target.closest("[data-review]");
+    if (rv) return { kind: "review", index: +rv.getAttribute("data-review"), text: (rv.querySelector(".rv-name") || {}).innerText || "" };
     var tile = target.closest(".tile[data-slug]");
     if (tile) return { kind: "gallery", slug: tile.getAttribute("data-slug") };
     var txt = (target.innerText || target.alt || target.getAttribute("aria-label") || "").trim().slice(0, 60);
@@ -527,11 +604,12 @@
     if (head) { head.innerHTML = ""; renderHeader(head); }
     if (main) {
       var kind = main.getAttribute("data-page") || pageName().replace(".html", "");
-      if (kind === "index" || kind === "home" || kind === "gallery" || kind === "services" || kind === "contact") main.innerHTML = "";
+      if (kind === "index" || kind === "home" || kind === "gallery" || kind === "services" || kind === "contact" || kind === "reviews") main.innerHTML = "";
       if (kind === "index" || kind === "home") renderHome(main);
       else if (kind === "gallery") renderGallery(main);
       else if (kind === "services") renderServices(main);
       else if (kind === "contact") renderContact(main);
+      else if (kind === "reviews") renderReviews(main);
       /* any other page: its HTML is written directly in the file */
     }
     if (foot) { foot.innerHTML = ""; renderFooter(foot); }
