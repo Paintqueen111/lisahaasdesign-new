@@ -290,6 +290,7 @@
         "<p>No photos in this gallery yet.</p><p>" + (EDIT ? "Use the Photos panel on the right to add some." : "Drop photos into the folder <code>images/" + esc(slug) + "/</code>, then save in the editor or double-click <code>Update photo lists.command</code>.") + "</p>" }));
     } else {
       var grid = h("div", { class: "masonry" });
+      var figs = [];
       photos.forEach(function (ph, i) {
         var img = h("img", { src: ph.grid, alt: ph.caption || (cat.title + " " + (i + 1)), loading: "lazy", decoding: "async" });
         if (ph.fallback && ph.fallback !== ph.grid) img.onerror = function () { img.onerror = null; img.src = ph.fallback; };
@@ -298,9 +299,25 @@
             onclick: function () { if (EDIT) post({ type: "select", slug: slug, index: i, kind: ph.kind, file: ph.file }); else openLightbox(i); } }, [img]),
           ph.caption ? h("figcaption", { text: ph.caption }) : null
         ]);
-        grid.appendChild(fig);
+        figs.push(fig);
       });
       wrap.appendChild(grid);
+      // Lay photos out left to right, row by row, so the first photos are the
+      // top row: photo 1 in column 1, photo 2 in column 2, and so on.
+      var colCount = 0;
+      function layout() {
+        var w = grid.clientWidth || window.innerWidth;
+        var n = Math.max(1, Math.min(4, Math.floor((w + 14) / 254)));
+        if (n === colCount) return;
+        colCount = n;
+        grid.innerHTML = "";
+        var cols = [];
+        for (var c = 0; c < n; c++) { cols.push(h("div", { class: "col" })); grid.appendChild(cols[c]); }
+        figs.forEach(function (f, i) { cols[i % n].appendChild(f); });
+      }
+      layout();
+      var rt;
+      window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
     }
 
     var vis = visibleCategories();
