@@ -256,7 +256,8 @@
         method: method, headers: { Authorization: "Bearer " + st.token, Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
         body: body ? JSON.stringify(body) : undefined
       });
-      if ((res.status === 403 || res.status === 429) && tries < 3) {
+      var limited = res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after")));
+      if (limited && tries < 3) {
         var wait = parseInt(res.headers.get("retry-after") || "0", 10) || 30;
         log("GitHub asked us to slow down; waiting " + wait + "s…"); await sleep(wait * 1000); tries++; continue;
       }
@@ -265,6 +266,7 @@
     if (!res.ok) {
       var msg = res.status + " " + res.statusText;
       try { var j = await res.json(); if (j.message) msg += ": " + j.message; } catch (e) {}
+      if (/not accessible by personal access token/i.test(msg)) msg = "Your GitHub token is not allowed to make this change. On github.com, edit the token: Repository access must include this repository, and Contents must be \u201cRead and write\u201d (Pages too, for the hosting button).";
       var err = new Error(msg); err.status = res.status; throw err;
     }
     if (res.status === 204) return null;
@@ -338,7 +340,7 @@
         changes.push({ path: f.path, bytes: bytes });
       }
       Object.keys(remote).forEach(function (p) {
-        if (!keep[p] && !/^(CNAME|\.nojekyll|\.github\/)/.test(p)) changes.push({ path: p, del: true });
+        if (!keep[p] && !/^(CNAME|\.nojekyll|\.gitignore|\.github\/)/.test(p) && !/(^|\/)\.DS_Store$/.test(p)) changes.push({ path: p, del: true });
       });
       if (!changes.length) { log("Nothing to publish: GitHub already matches the folder."); toast("Already published."); return; }
       var ups = changes.filter(function (c) { return !c.del; }).length, dels = changes.length - ups;
