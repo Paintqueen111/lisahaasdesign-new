@@ -1076,7 +1076,7 @@
     var first = $("pressList").querySelector("input"); if (first) first.focus();
   });
   $("navAdd").addEventListener("click", function () { st.site.nav = st.site.nav || []; st.site.nav.push({ label: "New page", href: "new-page.html" }); touchContent(); renderNav(); });
-  ["linkHouzz", "linkFacebook", "linkPress"].forEach(function (id) {
+  ["linkHouzz", "linkFacebook", "linkInstagram", "linkPress"].forEach(function (id) {
     $(id).addEventListener("change", function (e) { st.site.links = st.site.links || {}; st.site.links[id.replace("link", "").toLowerCase()] = e.target.value.trim(); touchContent(); sendRender(); });
   });
 
@@ -1091,7 +1091,7 @@
   function renderAllPanels() {
     fillGallerySelects(); renderPhotos(); renderGalleryList(); renderNotes(); renderHero(); renderNav(); renderReviewsAdmin(); renderPressAdmin();
     $("logoPreview").src = st.blobUrls[st.site.logo] || st.site.logo || "";
-    $("linkHouzz").value = (st.site.links || {}).houzz || ""; $("linkFacebook").value = (st.site.links || {}).facebook || ""; $("linkPress").value = (st.site.links || {}).press || "";
+    $("linkHouzz").value = (st.site.links || {}).houzz || ""; $("linkFacebook").value = (st.site.links || {}).facebook || ""; $("linkInstagram").value = (st.site.links || {}).instagram || ""; $("linkPress").value = (st.site.links || {}).press || "";
   }
   function afterLoad(msg) { renderAllPanels(); sendRender(); updateStatus(); if (msg) toast(msg); }
   async function boot() {

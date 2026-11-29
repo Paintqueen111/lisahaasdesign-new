@@ -183,8 +183,8 @@
           h("p", null, [h("a", { href: "contact.html", text: "Contact page" })])
         ]),
         h("div", null, [
-          S.links && S.links.houzz ? h("p", null, [h("a", { href: S.links.houzz, target: "_blank", rel: "noopener", text: "Reviews on Houzz" })]) : null,
           S.links && S.links.facebook ? h("p", null, [h("a", { href: S.links.facebook, target: "_blank", rel: "noopener", text: "Facebook" })]) : null,
+          S.links && S.links.instagram ? h("p", null, [h("a", { href: S.links.instagram, target: "_blank", rel: "noopener", text: "Instagram" })]) : null,
           S.links && S.links.press ? h("p", null, [/^https?:/i.test(S.links.press) ? h("a", { href: S.links.press, target: "_blank", rel: "noopener", text: "Press" }) : h("a", { href: S.links.press, text: "Press" })]) : null
         ])
       ]),

@@ -15,15 +15,15 @@ window.SITE = {
   "links": {
     "houzz": "http://www.houzz.com/browseReviews/paintqueenlisa/lisa-haas-design-and-paint-aka-acanthus/p/10",
     "facebook": "http://www.facebook.com/pages/Paintqueen-and-Dynamite-Designs/336252486394440",
+    "instagram": "https://www.instagram.com/lisapaintqueen/",
     "press": "press.html",
     "google": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
   },
   "intro": "I am an artist and painting contractor, and the chief instigator of this wonderful team of artists, painters, and other painting contractors. Together we deliver a full line of decorative painting and regular painting services. I also provide color and design consulting. Design and color sense with 20-plus years of experience gives our team a spectacular edge on every project.",
   "introNote": "Licensed, bonded and insured.",
-  "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced, plus give any inspiration for your home, space or project. Note these are all out the door iphone pictures",
+  "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced to give you any inspiration for your home, space or project.",
   "heroPhotos": [
     "images/site/slideshow/01-ship-mural.jpg",
-    "images/site/slideshow/02-leaf-wall.jpg",
     "images/site/slideshow/03-fox-mural.jpg",
     "images/site/slideshow/04-ceiling-medallion.jpg",
     "images/site/slideshow/05-painted-caravan.jpg",
@@ -123,12 +123,13 @@ window.SITE = {
     },
     {
       "slug": "fireplaces",
-      "title": "Fireplaces & Oven Hoods"
+      "title": "Fireplaces & Oven Hoods",
+      "cover": "img-5101.jpg"
     },
     {
       "slug": "signage",
       "title": "Signage & Typography",
-      "cover": "photo-1-1.jpg"
+      "cover": "photo 1_1"
     },
     {
       "slug": "fine-art",
@@ -150,7 +151,7 @@ window.SITE = {
     {
       "slug": "furniture",
       "title": "Furniture",
-      "cover": "img-e3881.jpg"
+      "cover": "IMG_E3881"
     },
     {
       "slug": "metallic",

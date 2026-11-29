@@ -116,7 +116,8 @@ p { margin: 0 0 1em; }
 
 /* ---------- Home: gallery wall ---------- */
 .wall-intro { padding: 44px 0 26px; }
-.wall-intro p { color: var(--cream-dim); font-size: 18px; margin: 0 auto; }
+.wall-intro p { color: var(--cream-dim); font-size: 20px; max-width: 1140px; margin: 0 auto; text-wrap: balance; }   /* two even lines on a wide screen */
+@media (max-width: 600px) { .wall-intro p { font-size: 18px; } }
 .wall-intro h2 { margin-bottom: 10px; }
 
 .wall {
@@ -246,16 +247,16 @@ body.no-scroll { overflow: hidden; }
 /* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid rgba(239, 228, 207, 0.1); margin-top: 20px; padding: 36px 0 40px;
-  color: var(--cream-dim); font-size: 15px;
+  color: var(--cream-dim); font-size: 17px;
 }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px 40px; }
 @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; } }
-.foot-name { font-family: var(--serif); font-size: 26px; color: var(--cream); line-height: 1.1; }
-.foot-aka { font-family: var(--serif); font-style: italic; font-size: 18px; margin: 2px 0 10px; }
+.foot-name { font-family: var(--serif); font-size: 29px; color: var(--cream); line-height: 1.1; }
+.foot-aka { font-family: var(--serif); font-style: italic; font-size: 20px; margin: 2px 0 10px; }
 .site-footer a { color: var(--cream-dim); }
 .site-footer a:hover { color: var(--sage-light); }
-.site-footer p { margin: 0 0 6px; }
-.foot-fine { margin-top: 26px; font-size: 13.5px; color: var(--cream-faint); }
+.site-footer p { margin: 0 0 7px; }
+.foot-fine { margin-top: 26px; font-size: 15px; color: var(--cream-faint); }
 
 /* ---------- Home page: the big logo is in the masthead, so hide the small one ---------- */
 body.home .brand { display: none; }
