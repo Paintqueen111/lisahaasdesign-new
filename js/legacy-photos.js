@@ -182,7 +182,6 @@ window.LEGACY = {
       "IMG_0673 2",
       "IMG_0680",
       "IMG_1485",
-      "DSCF0202",
       "IMG_4172",
       "IMG_4108",
       "IMG_E3215",
