@@ -11,7 +11,7 @@ window.SITE = {
   "phoneHome": "(831) 375-3776",
   "fax": "(831) 375-3011",
   "email": "Paintqueen@gmail.com",
-  "logo": "https://lisahaasdesign.com/Lisa_Haas_Design_and_paint/Home/Home_files/lhdwe.jpg",
+  "logo": "images/site/logo.png",
   "links": {
     "houzz": "http://www.houzz.com/browseReviews/paintqueenlisa/lisa-haas-design-and-paint-aka-acanthus/p/10",
     "facebook": "http://www.facebook.com/pages/Paintqueen-and-Dynamite-Designs/336252486394440",
@@ -119,7 +119,8 @@ window.SITE = {
     },
     {
       "slug": "ceilings",
-      "title": "Ceilings & Beams"
+      "title": "Ceilings & Beams",
+      "cover": "img-7632-2.jpg"
     },
     {
       "slug": "fireplaces",
@@ -160,7 +161,7 @@ window.SITE = {
     {
       "slug": "plaster",
       "title": "Plaster",
-      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches."
+      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches. I also can paint directly on plaster finishes."
     },
     {
       "slug": "interior",
