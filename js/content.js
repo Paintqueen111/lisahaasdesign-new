@@ -109,6 +109,11 @@ window.SITE = {
       "cover": "img-3398.jpg"
     },
     {
+      "slug": "fine-art",
+      "title": "Finer Art",
+      "cover": "img-4671.jpg"
+    },
+    {
       "slug": "textures",
       "title": "Textures & Finishes"
     },
@@ -130,29 +135,24 @@ window.SITE = {
     {
       "slug": "signage",
       "title": "Signage & Typography",
-      "cover": "photo 1_1"
+      "cover": "photo-1-1.jpg"
     },
     {
-      "slug": "fine-art",
-      "title": "Finer Art",
-      "cover": "img-4671.jpg"
+      "slug": "furniture",
+      "title": "Furniture",
+      "cover": "img-e3881.jpg"
     },
     {
       "slug": "glazing",
       "title": "Glazing"
     },
     {
-      "slug": "distressed-wood",
-      "title": "Distressed Wood"
-    },
-    {
       "slug": "doors",
       "title": "Doors"
     },
     {
-      "slug": "furniture",
-      "title": "Furniture",
-      "cover": "IMG_E3881"
+      "slug": "distressed-wood",
+      "title": "Distressed Wood"
     },
     {
       "slug": "metallic",
@@ -179,8 +179,40 @@ window.SITE = {
     },
     {
       "slug": "paint-colors",
-      "title": "Just Paint Colors",
-      "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me."
+      "title": "Cool Projects",
+      "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me.",
+      "children": [
+        {
+          "slug": "cool-projects-1",
+          "title": "Middle Earth Map and cabinet",
+          "cover": "img-1174.jpg",
+          "blurb": "This is a super fun project we have been working on and  still are doing finishes and adding to the room."
+        },
+        {
+          "slug": "cool-projects-2",
+          "title": "Project 2"
+        },
+        {
+          "slug": "cool-projects-3",
+          "title": "Project 3"
+        },
+        {
+          "slug": "cool-projects-4",
+          "title": "Project 4"
+        },
+        {
+          "slug": "cool-projects-5",
+          "title": "Project 5"
+        },
+        {
+          "slug": "cool-projects-6",
+          "title": "Project 6"
+        },
+        {
+          "slug": "cool-projects-7",
+          "title": "Project 7"
+        }
+      ]
     },
     {
       "slug": "team",

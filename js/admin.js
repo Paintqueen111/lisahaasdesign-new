@@ -62,9 +62,16 @@
     return base;
   }
   function catIndex(slug) { var i = -1; (st.site.categories || []).forEach(function (c, j) { if (c.slug === slug) i = j; }); return i; }
-  function catFor(slug) { var i = catIndex(slug); return i >= 0 ? st.site.categories[i] : null; }
+  function catFor(slug) {
+    var i = catIndex(slug); if (i >= 0) return st.site.categories[i];
+    var hit = null;
+    (st.site.categories || []).forEach(function (c) { (c.children || []).forEach(function (k) { if (k.slug === slug) hit = k; }); });
+    return hit;
+  }
+  function parentOf(slug) { var hit = null; (st.site.categories || []).forEach(function (c) { (c.children || []).forEach(function (k) { if (k.slug === slug) hit = c; }); }); return hit; }
   function allSlugs() {
-    var out = (st.site.categories || []).map(function (c) { return c.slug; });
+    var out = [];
+    (st.site.categories || []).forEach(function (c) { out.push(c.slug); (c.children || []).forEach(function (k) { out.push(k.slug); }); });
     Object.keys(st.photos || {}).forEach(function (s) { if (out.indexOf(s) < 0 && (st.photos[s] || []).length) out.push(s); });
     Object.keys((st.legacy && st.legacy.sets) || {}).forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
     return out;
@@ -453,7 +460,7 @@
       if (m.page === "gallery" && m.slug && m.slug !== st.slug) { st.slug = m.slug; $("gallerySelect").value = m.slug; renderPhotos(); showTab("photos"); }
     } else if (m.type === "edit") {
       var cur = getPath(st.site, m.path);
-      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } if (/^reviews\./.test(m.path)) renderReviewsAdmin(); if (/^press\./.test(m.path)) renderPressAdmin(); }
+      if (cur !== m.value) { setPath(st.site, m.path, m.value); touchContent(); if (/^categories\.\d+\.(children\.\d+\.)?title$/.test(m.path)) { fillGallerySelects(); renderGalleryList(); } if (/^reviews\./.test(m.path)) renderReviewsAdmin(); if (/^press\./.test(m.path)) renderPressAdmin(); }
     } else if (m.type === "select") {
       st.slug = m.slug; $("gallerySelect").value = m.slug;
       st.selected = { slug: m.slug, kind: m.kind, index: localIndexFromCombined(m.slug, m.kind, m.file) };
@@ -481,7 +488,7 @@
     var sel = $("gallerySelect"), goSel = $("goGallery");
     sel.innerHTML = ""; goSel.innerHTML = '<option value="">Galleries…</option>';
     allSlugs().forEach(function (slug) {
-      var c = catFor(slug), label = titleFor(slug) + (c && c.hidden ? " (hidden)" : "");
+      var c = catFor(slug), par = parentOf(slug), label = (par ? par.title + " \u203a " : "") + titleFor(slug) + (c && c.hidden ? " (hidden)" : "");
       sel.appendChild(el("option", { value: slug, text: label }));
       goSel.appendChild(el("option", { value: slug, text: label }));
     });
@@ -563,8 +570,8 @@
     return card;
   }
   function setCover(slug, kind, name) {
-    var i = catIndex(slug); if (i < 0) { toast("This gallery isn't in content.js yet; add it in the Galleries tab first.", true); return; }
-    st.site.categories[i].cover = name; touchContent(); renderPhotos(); renderGalleryList(); sendRender();
+    var c = catFor(slug); if (!c) { toast("This gallery isn't in content.js yet; add it in the Galleries tab first.", true); return; }
+    c.cover = name; touchContent(); renderPhotos(); renderGalleryList(); sendRender();
   }
   function setCaption(slug, kind, index, name, value) {
     value = value.trim();
@@ -685,18 +692,51 @@
       item.addEventListener("dragover", function (e) { if (e.dataTransfer.types.indexOf("text/gallery") >= 0) e.preventDefault(); });
       item.addEventListener("drop", function (e) { var from = +e.dataTransfer.getData("text/gallery"); if (isNaN(from) || from === i) return; e.preventDefault(); cats.splice(i, 0, cats.splice(from, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); });
       list.appendChild(item);
+      if (c.children) renderProjects(list, c);
     });
     // folders that exist but have no entry
     Object.keys(st.photos).forEach(function (slug) {
-      if (catIndex(slug) >= 0 || !(st.photos[slug] || []).length) return;
+      if (catFor(slug) || !(st.photos[slug] || []).length) return;
       list.appendChild(el("div", { class: "gitem" }, [el("div"), el("div", null, [el("div", { class: "t", text: titleFor(slug) }), el("div", { class: "m", text: "Folder images/" + slug + " isn't listed as a gallery yet (it shows at the end of the home page)." })]),
         el("div", { class: "ctl" }, [el("button", { type: "button", title: "Add as a gallery", text: "+", onclick: function () { st.site.categories.push({ slug: slug, title: titleFor(slug) }); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } })])]));
     });
   }
+  // projects (sub-galleries) of one gallery, listed under it
+  function renderProjects(list, parent) {
+    var kids = parent.children;
+    function changed() { touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); }
+    kids.forEach(function (k, j) {
+      var n = (st.photos[k.slug] || []).length;
+      var coverName = k.cover || (n ? photoName(st.photos[k.slug][0]) : null);
+      var nameInput = el("input", { type: "text", value: k.title, "aria-label": "Project name", onchange: function (e) { k.title = e.target.value.trim() || k.title; e.target.value = k.title; changed(); } });
+      list.appendChild(el("div", { class: "gitem sub-item" + (k.hidden ? " hidden-cat" : "") }, [
+        coverName ? el("img", { src: localUrl(k.slug, coverName, true), alt: "" }) : el("div", { class: "noimg" }),
+        el("div", null, [el("div", { class: "t" }, [nameInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + (k.hidden ? " · hidden" : n ? "" : " · shows on the site once it has photos") })]),
+        el("div", { class: "ctl" }, [
+          el("button", { type: "button", title: "Move up", text: "▲", onclick: function () { if (j > 0) { kids.splice(j - 1, 0, kids.splice(j, 1)[0]); changed(); } } }),
+          el("button", { type: "button", title: "Move down", text: "▼", onclick: function () { if (j < kids.length - 1) { kids.splice(j + 1, 0, kids.splice(j, 1)[0]); changed(); } } }),
+          el("button", { type: "button", title: k.hidden ? "Show on the site" : "Hide from the site", text: k.hidden ? "○" : "●", onclick: function () { if (k.hidden) delete k.hidden; else k.hidden = true; changed(); } }),
+          el("button", { type: "button", title: "Add photos to this project", text: "↗", onclick: function () { st.slug = k.slug; fillGallerySelects(); renderPhotos(); showTab("photos"); go("gallery.html?c=" + encodeURIComponent(k.slug)); } }),
+          el("button", { type: "button", title: "Remove this project (photos stay in their folder)", text: "✕", onclick: function () {
+            if (!confirm("Remove the project “" + k.title + "”?\n\nIts photos stay in images/" + k.slug + "/.")) return;
+            kids.splice(j, 1); changed(); renderPhotos();
+          } })
+        ])
+      ]));
+    });
+    list.appendChild(el("div", { class: "sub-add" }, [el("button", { type: "button", class: "btn ghost small", text: "+ Add a project to " + parent.title, onclick: function () {
+      var base = slugify(parent.title), n = kids.length + 1, slug = base + "-" + n;
+      while (catFor(slug)) slug = base + "-" + (++n);
+      kids.push({ slug: slug, title: "Project " + (kids.length + 1) });
+      st.photos[slug] = st.photos[slug] || [];
+      changed();
+      toast("Project added under " + parent.title + ". Type its name, then press ↗ to add photos.");
+    } })]));
+  }
   $("newGalleryBtn").addEventListener("click", function () {
     var title = $("newGalleryTitle").value.trim(); if (!title) return;
     var slug = slugify(title), n = 2, base = slug;
-    while (catIndex(slug) >= 0) slug = base + "-" + (n++);
+    while (catFor(slug)) slug = base + "-" + (n++);
     st.site.categories = st.site.categories || [];
     st.site.categories.push({ slug: slug, title: title });
     st.photos[slug] = st.photos[slug] || [];
@@ -718,6 +758,7 @@
       if (FIELD_LABELS[ref.path]) return FIELD_LABELS[ref.path];
       var m;
       if ((m = /^categories\.(\d+)\.(title|blurb)$/.exec(ref.path))) { var c = (st.site.categories || [])[+m[1]]; return "Gallery “" + (c ? c.title : m[1]) + "” › " + (m[2] === "title" ? "name" : "description"); }
+      if ((m = /^categories\.(\d+)\.children\.(\d+)\.(title|blurb)$/.exec(ref.path))) { var pc = (st.site.categories || [])[+m[1]] || {}, kc = (pc.children || [])[+m[2]]; return "Project “" + (kc ? kc.title : m[2]) + "” in " + (pc.title || "") + " › " + (m[3] === "title" ? "name" : "description"); }
       if ((m = /^services\.items\.(\d+)$/.exec(ref.path))) return "Services › list item " + (+m[1] + 1) + (ref.text ? " (“" + ref.text + "…”)" : "");
       if ((m = /^services\.rates\.(\d+)\.(label|value|note)$/.exec(ref.path))) { var r = ((st.site.services || {}).rates || [])[+m[1]]; return "Services › rates › " + (r ? r.label : m[1]) + " › " + m[2]; }
       if ((m = /^services\.terms\.(\d+)$/.exec(ref.path))) return "Services › terms, paragraph " + (+m[1] + 1);

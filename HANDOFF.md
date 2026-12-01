@@ -175,3 +175,10 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 - 20 old names clashed with photos she had already added; 19 were the same picture and were taken out of the lists (files moved to Desktop › lisahaasdesign-originals › duplicates-from-old-site). `murals/img-5666-old.jpg` is a different picture and stays.
 - Git: her local repo had only the GitHub Desktop "Initial commit" while the editor published 7 commits straight to GitHub. On 29 Nov the local branch was moved to `origin/main` (`git reset --mixed`, files untouched) so GitHub Desktop shows only real differences. Big uploads (thousands of files) should go through GitHub Desktop (Fetch → Commit → Push); the editor's Publish is for everyday changes (GitHub limits it to a few hundred new files an hour). If GitHub Desktop and the editor are both used, Fetch in GitHub Desktop before committing.
 - Publish no longer deletes hidden files on GitHub (.gitattributes, .nojekyll…): the folder walk skips them.
+
+## 14. Projects inside a gallery (30 Nov 2026)
+
+- A category can have `children: [{slug, title, cover?, blurb?, hidden?}]` — sub-galleries ("projects"). Used by Cool Projects (slug still `paint-colors`, renamed from "Just Paint Colors"): children `cool-projects-1`…`7`, photos in `images/cool-projects-N/` like any gallery.
+- Site: `categories()` flattens children (with `parent` and `_path` = `categories.i.children.j.`); home wall shows top-level only; a parent gallery page shows project tiles, then its own photos under "More photos"; a project page has a "← parent" link and steps through sibling projects. Public site shows a project only once it has photos and isn't hidden; the editor preview shows all.
+- Editor: projects are listed under their gallery in the Galleries tab (rename, ▲▼, ●, ↗ add photos, ✕, "+ Add a project"); the Photos gallery picker lists them as "Cool Projects › Name".
+- Gallery order changed by request: Finer Art before Textures; Furniture/Glazing/Distressed Wood swapped around.

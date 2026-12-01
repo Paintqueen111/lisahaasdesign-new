@@ -133,11 +133,21 @@
       return { src: resolveRef(ref, "mip"), fallback: resolveRef(ref, "full") };
     }
     var ph = photosFor(cat.slug)[0];
-    return ph ? { src: ph.grid, fallback: ph.fallback } : { src: "", fallback: "" };
+    if (ph) return { src: ph.grid, fallback: ph.fallback };
+    var kid = childrenOf(cat).filter(function (k) { return photosFor(k.slug).length; })[0];
+    return kid ? coverFor(kid) : { src: "", fallback: "" };
+  }
+  // A gallery can hold sub-galleries ("children"), e.g. Cool Projects > one gallery per project.
+  // On the public site a sub-gallery shows once it has photos (and isn't hidden).
+  function childrenOf(cat) {
+    return categories().filter(function (k) { return k.parent === cat.slug && (EDIT || (!k.hidden && photosFor(k.slug).length)); });
   }
   function categories() {
-    var list = (S.categories || []).slice();
-    list.forEach(function (c, i) { c._i = i; });
+    var list = [];
+    (S.categories || []).forEach(function (c, i) {
+      c._i = i; c._path = "categories." + i + "."; list.push(c);
+      (c.children || []).forEach(function (k, j) { k._i = -1; k._path = "categories." + i + ".children." + j + "."; k.parent = c.slug; list.push(k); });
+    });
     // Folders in images/ that are not in content.js still get a gallery.
     Object.keys(P).forEach(function (slug) {
       if (!list.some(function (c) { return c.slug === slug; }) && (P[slug] || []).length) {
@@ -146,7 +156,13 @@
     });
     return list;
   }
-  function visibleCategories() { return categories().filter(function (c) { return !c.hidden; }); }
+  // Galleries shown on the site: not hidden, not a project, and (for visitors) not empty.
+  function visibleCategories() {
+    return categories().filter(function (c) {
+      if (c.hidden || c.parent) return false;
+      return EDIT || photosFor(c.slug).length || ((c.children || []).length && childrenOf(c).length);
+    });
+  }
 
   /* ---------- shared chrome ---------- */
   function renderHeader(mount) {
@@ -243,19 +259,28 @@
     ]);
     var wall = h("div", { class: "wall" });
     cats.forEach(function (cat) {
-      var cover = coverFor(cat);
-      var n = photosFor(cat.slug).length;
-      var img = h("img", { src: cover.src, alt: "", loading: "lazy" });
-      if (cover.fallback && cover.fallback !== cover.src) img.onerror = function () { img.onerror = null; img.src = cover.fallback; };
-      wall.appendChild(h("a", { class: "tile", href: "gallery.html?c=" + encodeURIComponent(cat.slug), "data-slug": cat.slug }, [
-        img,
-        h("span", { class: "tile-title" }, [cat.title, h("span", { class: "tile-count", text: n ? n + (n === 1 ? " photo" : " photos") : (EDIT ? "no photos yet" : "") })])
-      ]));
+      wall.appendChild(galleryTile(cat));
     });
     if (masthead) root.appendChild(masthead);
     if (show) root.appendChild(show);
     root.appendChild(hero);
     root.appendChild(h("div", { class: "wrap" }, [intro, wall]));
+  }
+
+  function tileCount(cat) {
+    var kids = (cat.children || []).length ? childrenOf(cat) : [];
+    if (kids.length) return kids.length + (kids.length === 1 ? " project" : " projects");
+    var n = photosFor(cat.slug).length;
+    return n ? n + (n === 1 ? " photo" : " photos") : (EDIT ? "no photos yet" : "");
+  }
+  function galleryTile(cat) {
+    var cover = coverFor(cat);
+    var img = h("img", { src: cover.src, alt: "", loading: "lazy" });
+    if (cover.fallback && cover.fallback !== cover.src) img.onerror = function () { img.onerror = null; img.src = cover.fallback; };
+    return h("a", { class: "tile" + (cover.src ? "" : " tile-empty"), href: "gallery.html?c=" + encodeURIComponent(cat.slug), "data-slug": cat.slug }, [
+      img,
+      h("span", { class: "tile-title" }, [cat.title, h("span", { class: "tile-count", text: tileCount(cat) })])
+    ]);
   }
 
   /* ---------- gallery ---------- */
@@ -282,7 +307,10 @@
     }
     var photos = photosFor(slug);
     document.title = cat.title + " — " + S.name;
-    var base = cat._i >= 0 ? "categories." + cat._i + "." : null;
+    var base = cat._path || null;
+    var parent = null;
+    if (cat.parent) cats.forEach(function (c) { if (c.slug === cat.parent) parent = c; });
+    var kids = (cat.children || []).length ? childrenOf(cat) : [];
 
     var playBtn = h("button", { class: "btn", type: "button" }, [
       h("span", { html: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2l11 6-11 6z"/></svg>' }), "Play slideshow"
@@ -290,6 +318,7 @@
     var blurb = textOrPlaceholder(cat.blurb, "Click to add a short description for this gallery");
     var head = h("div", { class: "gallery-head" }, [
       h("div", null, [
+        parent ? h("a", { class: "crumb", href: "gallery.html?c=" + encodeURIComponent(parent.slug), text: "← " + parent.title }) : null,
         editable(h("h1", { text: cat.title }), base && base + "title", { single: true }),
         h("div", { class: "meta", text: photos.length ? photos.length + (photos.length === 1 ? " photo" : " photos") : "" }),
         (cat.blurb || EDIT) && base ? editable(h("p", { class: "blurb " + blurb.cls, text: blurb.text }), base + "blurb", { placeholder: "Click to add a short description for this gallery" }) : (cat.blurb ? h("p", { class: "blurb", text: cat.blurb }) : null)
@@ -298,7 +327,16 @@
     ]);
     wrap.appendChild(head);
 
-    if (!photos.length) {
+    // projects inside this gallery
+    if (kids.length) {
+      var sub = h("div", { class: "wall sub-wall" });
+      kids.forEach(function (k) { sub.appendChild(galleryTile(k)); });
+      wrap.appendChild(sub);
+      if (photos.length) wrap.appendChild(h("h2", { class: "more-photos", text: "More photos" }));
+    }
+    if (!photos.length && kids.length) {
+      // nothing more to show
+    } else if (!photos.length) {
       wrap.appendChild(h("div", { class: "empty", html:
         "<p>No photos in this gallery yet.</p><p>" + (EDIT ? "Use the Photos panel on the right to add some." : "Drop photos into the folder <code>images/" + esc(slug) + "/</code>, then save in the editor or double-click <code>Update photo lists.command</code>.") + "</p>" }));
     } else {
@@ -333,14 +371,16 @@
       window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
     }
 
-    var vis = visibleCategories();
+    var vis = parent ? childrenOf(parent) : visibleCategories();
     var vi = -1; vis.forEach(function (c, i) { if (c.slug === slug) vi = i; });
+    var word = parent ? "project" : "gallery";
     if (vi >= 0 && vis.length > 1) {
       var prev = vis[(vi - 1 + vis.length) % vis.length], next = vis[(vi + 1) % vis.length];
       wrap.appendChild(h("div", { class: "gallery-foot" }, [
-        h("a", { href: "gallery.html?c=" + encodeURIComponent(prev.slug) }, [h("span", { text: "Previous gallery" }), "← " + prev.title]),
-        h("a", { href: "index.html#galleries" }, [h("span", { text: "All" }), "Galleries"]),
-        h("a", { href: "gallery.html?c=" + encodeURIComponent(next.slug), style: "text-align:right" }, [h("span", { text: "Next gallery" }), next.title + " →"])
+        h("a", { href: "gallery.html?c=" + encodeURIComponent(prev.slug) }, [h("span", { text: "Previous " + word }), "← " + prev.title]),
+        parent ? h("a", { href: "gallery.html?c=" + encodeURIComponent(parent.slug) }, [h("span", { text: "All" }), parent.title])
+               : h("a", { href: "index.html#galleries" }, [h("span", { text: "All" }), "Galleries"]),
+        h("a", { href: "gallery.html?c=" + encodeURIComponent(next.slug), style: "text-align:right" }, [h("span", { text: "Next " + word }), next.title + " →"])
       ]));
     } else {
       wrap.appendChild(h("div", { class: "gallery-foot" }, [h("a", { href: "index.html#galleries" }, [h("span", { text: "All" }), "Galleries"])]));
