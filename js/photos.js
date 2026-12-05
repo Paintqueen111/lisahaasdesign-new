@@ -678,11 +678,11 @@ window.PHOTOS = {
     "della-quigs-marilyn-081.jpg",
   ],
   "graphics": [
+    "img-e5167.jpg",
     "img-8379.jpg",
     "fullsizerender-copy.jpg",
     "65890697377-b8759f9f-99be-4b1e-8edc-931e73240e2d.jpg",
     "img-5543.jpg",
-    "img-e5167.jpg",
     "img-4503.jpg",
     "img-8328.jpg",
     "img-8132.jpg",
