@@ -225,7 +225,7 @@ window.SITE = {
     },
     {
       "slug": "graphics",
-      "title": "Creative Art & Graphics",
+      "title": "Creative Arts & Fun",
       "blurb": "Art in all media forms is our passion. Film dress, Decoupage, Tshirts, Gypsy caravan, western wagon",
       "seo": "Creative art and graphics by Lisa Haas: art in all media, from design and illustration to painted artwork. Monterey Peninsula, California."
     },
