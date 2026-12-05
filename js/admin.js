@@ -506,11 +506,25 @@
     var lg = $("localGrid"); lg.innerHTML = "";
     if (!local.length) lg.appendChild(el("p", { class: "hint", text: "No photos of your own in this gallery yet. Drop some above." }));
     local.forEach(function (p, i) { lg.appendChild(thumbCard(slug, "local", i, photoName(p), cat)); });
+    $("legacySection").hidden = !legacy.length;   // every old-site photo now lives in the folder
     var gg = $("legacyGrid"); gg.innerHTML = "";
     legacy.forEach(function (p, i) { gg.appendChild(thumbCard(slug, "legacy", i, photoName(p), cat, p)); });
     // selection banner
     var si = $("selectedInfo");
-    if (st.selected && st.selected.slug === slug && st.selected.index >= 0) {
+    var many = multiFor(slug).filter(function (n) { return local.some(function (p) { return photoName(p) === n; }); });
+    if (many.length > 1) {
+      si.hidden = false; si.innerHTML = "";
+      var dest = el("select", { "aria-label": "Move to gallery" }, [el("option", { value: "", text: "Move to gallery…" })].concat(allSlugs().filter(function (s2) { return s2 !== slug; }).map(function (s2) {
+        var par = parentOf(s2); return el("option", { value: s2, text: (par ? par.title + " \u203a " : "") + titleFor(s2) });
+      })));
+      dest.addEventListener("change", function () { if (dest.value) moveToGallery(slug, dest.value, many); });
+      si.appendChild(el("strong", { text: many.length + " photos selected" }));
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Move to start", onclick: function () { moveSelected(slug, "start"); } }));
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Move to end", onclick: function () { moveSelected(slug, "end"); } }));
+      si.appendChild(dest);
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Remove", onclick: function () { removeSelected(slug, many); } }));
+      si.appendChild(el("button", { class: "btn ghost", type: "button", text: "Clear selection", onclick: function () { st.multi = null; st.selected = null; renderPhotos(); } }));
+    } else if (st.selected && st.selected.slug === slug && st.selected.index >= 0) {
       var list = st.selected.kind === "local" ? local : legacy, name = list[st.selected.index] ? photoName(list[st.selected.index]) : "";
       si.hidden = !name;
       si.innerHTML = "";
@@ -536,7 +550,8 @@
     var capKey = slug + "/" + name;
     var caption = kind === "local" ? (st.captions[capKey] || "") : ((raw && typeof raw === "object" && raw.c) || st.captions[capKey] || "");
     var cover = isCover(cat, kind, name, index);
-    var card = el("div", { class: "thumb" + (cover ? " is-cover" : "") + (st.selected && st.selected.slug === slug && st.selected.kind === kind && st.selected.index === index ? " selected" : ""), "data-index": index, "data-kind": kind }, [
+    var inMulti = kind === "local" && multiFor(slug).indexOf(name) >= 0 && multiFor(slug).length > 1;
+    var card = el("div", { class: "thumb" + (cover ? " is-cover" : "") + (inMulti || (st.selected && st.selected.slug === slug && st.selected.kind === kind && st.selected.index === index) ? " selected" : ""), "data-index": index, "data-kind": kind }, [
       img,
       el("div", { class: "tools" }, [
         el("button", { type: "button", class: "star" + (cover ? " on" : ""), title: cover ? "This is the cover tile on the home page" : "Make this the cover tile", text: "★", onclick: function () { setCover(slug, kind, name); } }),
@@ -546,14 +561,36 @@
       el("div", { class: "name", text: name, title: name }),
       el("input", { type: "text", placeholder: "Caption (optional)", value: caption, onchange: function (e) { setCaption(slug, kind, index, name, e.target.value); } })
     ]);
-    img.addEventListener("click", function () { st.selected = { slug: slug, kind: kind, index: index }; renderPhotos(); preview.contentWindow.postMessage({ type: "highlight", index: kind === "local" ? index : (st.photos[slug] || []).length + index }, "*"); });
+    img.addEventListener("click", function (e) {
+      if (kind === "local") {
+        var names = multiFor(slug).slice(), list = (st.photos[slug] || []).map(photoName);
+        if (e.metaKey || e.ctrlKey) {
+          var at = names.indexOf(name); if (at >= 0) names.splice(at, 1); else names.push(name);
+          st.multi = { slug: slug, names: names, anchor: index };
+        } else if (e.shiftKey && st.multi && st.multi.slug === slug && st.multi.anchor != null) {
+          var a = Math.min(st.multi.anchor, index), b = Math.max(st.multi.anchor, index);
+          list.slice(a, b + 1).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+          st.multi = { slug: slug, names: names, anchor: st.multi.anchor };
+        } else st.multi = { slug: slug, names: [name], anchor: index };
+      } else st.multi = null;
+      st.selected = { slug: slug, kind: kind, index: index }; renderPhotos(); preview.contentWindow.postMessage({ type: "highlight", index: kind === "local" ? index : (st.photos[slug] || []).length + index }, "*"); });
     // drag to reorder within the same list
-    img.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", kind + ":" + index); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
+    img.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", inMulti ? "multi:" + index : kind + ":" + index); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
     img.addEventListener("dragend", function () { card.classList.remove("dragging"); });
     card.addEventListener("dragover", function (e) { var d = e.dataTransfer.types.indexOf("text/plain") >= 0; if (!d) return; e.preventDefault(); var r = card.getBoundingClientRect(); var before = e.clientX < r.left + r.width / 2; card.classList.toggle("drop-before", before); card.classList.toggle("drop-after", !before); });
     card.addEventListener("dragleave", function () { card.classList.remove("drop-before", "drop-after"); });
     card.addEventListener("drop", function (e) {
       var data = e.dataTransfer.getData("text/plain"); card.classList.remove("drop-before", "drop-after");
+      if (/^multi:\d+$/.test(data) && kind === "local") {
+        e.preventDefault();
+        var picked = multiFor(slug); if (picked.indexOf(name) >= 0) return;
+        var rb = card.getBoundingClientRect(), bef = e.clientX < rb.left + rb.width / 2;
+        var all = st.photos[slug], take = all.filter(function (p) { return picked.indexOf(photoName(p)) >= 0; });
+        var rest = all.filter(function (p) { return picked.indexOf(photoName(p)) < 0; });
+        var at2 = rest.findIndex(function (p) { return photoName(p) === name; }) + (bef ? 0 : 1);
+        st.photos[slug] = rest.slice(0, at2).concat(take, rest.slice(at2));
+        touchPhotos(); renderPhotos(); sendRender(); return;
+      }
       if (!/^(local|legacy):\d+$/.test(data)) return;
       e.preventDefault();
       var parts = data.split(":"), fromKind = parts[0], from = +parts[1];
@@ -583,6 +620,66 @@
       touchCaptions();
     }
     sendRender();
+  }
+  /* ---- several photos at once ---- */
+  function multiFor(slug) { return st.multi && st.multi.slug === slug ? st.multi.names : []; }
+  function moveSelected(slug, where) {
+    var names = multiFor(slug), all = st.photos[slug] || [];
+    var take = all.filter(function (p) { return names.indexOf(photoName(p)) >= 0; });
+    var rest = all.filter(function (p) { return names.indexOf(photoName(p)) < 0; });
+    st.photos[slug] = where === "start" ? take.concat(rest) : rest.concat(take);
+    touchPhotos(); renderPhotos(); sendRender();
+    toast(take.length + " photos moved to the " + (where === "start" ? "start" : "end") + ". Press Save to keep the new order.");
+  }
+  function dropLocalFile(slug, name) {
+    ["images/" + slug + "/" + name, "images/" + slug + "/thumbs/" + name].forEach(function (p) {
+      if (st.dirty[p] && st.dirty[p].blob) { delete st.dirty[p]; if (st.blobUrls[p]) { URL.revokeObjectURL(st.blobUrls[p]); delete st.blobUrls[p]; } }
+      else markDirty(p, { del: true });
+    });
+  }
+  function removeSelected(slug, names) {
+    if (!confirm("Remove these " + names.length + " photos from this gallery?\n\nThe files will be deleted from images/" + slug + "/ when you save.")) return;
+    st.photos[slug] = (st.photos[slug] || []).filter(function (p) { return names.indexOf(photoName(p)) < 0; });
+    names.forEach(function (n) { dropLocalFile(slug, n); delete st.captions[slug + "/" + n]; });
+    touchPhotos(); touchCaptions && touchCaptions();
+    var c = catFor(slug); if (c && names.indexOf(c.cover) >= 0) { delete c.cover; touchContent(); }
+    st.multi = null; st.selected = null; renderPhotos(); sendRender(); updateStatus();
+  }
+  async function readPhotoBlob(path) {
+    if (st.dirty[path] && st.dirty[path].blob) return st.dirty[path].blob;
+    if (st.dir) { var i = path.lastIndexOf("/"), d = await fsDir(path.slice(0, i)); return await (await d.getFileHandle(path.slice(i + 1))).getFile(); }
+    var r = await fetch(st.gh.siteUrl.replace(/\/?$/, "/") + path, { cache: "no-store" });
+    if (!r.ok) throw new Error("couldn't read " + path); return await r.blob();
+  }
+  async function moveToGallery(slug, target, names) {
+    var title = (parentOf(target) ? parentOf(target).title + " \u203a " : "") + titleFor(target);
+    if (!confirm("Move these " + names.length + " photos to " + title + "?")) { renderPhotos(); return; }
+    var taken = {}; (st.photos[target] || []).forEach(function (p) { taken[photoName(p)] = 1; });
+    var moved = 0, failed = [];
+    st.photos[target] = st.photos[target] || [];
+    for (var k = 0; k < names.length; k++) {
+      var n = names[k];
+      $("status").textContent = "Moving " + (k + 1) + " of " + names.length + "\u2026";
+      try {
+        var full = await readPhotoBlob("images/" + slug + "/" + n), thumb;
+        try { thumb = await readPhotoBlob("images/" + slug + "/thumbs/" + n); } catch (e) { thumb = full; }
+        var dot = n.lastIndexOf("."), base = dot > 0 ? n.slice(0, dot) : n, ext = dot > 0 ? n.slice(dot) : ".jpg", nn = n, c2 = 2;
+        while (taken[nn]) nn = base + "-" + (c2++) + ext;
+        taken[nn] = 1;
+        var np = "images/" + target + "/" + nn, nt = "images/" + target + "/thumbs/" + nn;
+        markDirty(np, { blob: full }); markDirty(nt, { blob: thumb });
+        st.blobUrls[np] = URL.createObjectURL(full); st.blobUrls[nt] = URL.createObjectURL(thumb);
+        st.photos[target].push(nn);
+        var cap = st.captions[slug + "/" + n]; if (cap) { st.captions[target + "/" + nn] = cap; delete st.captions[slug + "/" + n]; }
+        st.photos[slug] = st.photos[slug].filter(function (p) { return photoName(p) !== n; });
+        dropLocalFile(slug, n);
+        var c = catFor(slug); if (c && c.cover === n) { delete c.cover; touchContent(); }
+        moved++;
+      } catch (e) { failed.push(n); }
+    }
+    touchPhotos(); if (typeof touchCaptions === "function") touchCaptions();
+    st.multi = null; st.selected = null; renderPhotos(); renderGalleryList(); sendRender(); updateStatus();
+    toast(moved + " photos moved to " + title + (failed.length ? "; couldn't move " + failed.join(", ") : "") + ". Press Save to keep the change.", !!failed.length);
   }
   function removePhoto(slug, kind, index, name) {
     if (!confirm("Remove " + name + " from this gallery?" + (kind === "local" ? "\n\nThe file will be deleted from images/" + slug + "/ when you save." : ""))) return;
@@ -873,7 +970,12 @@
     if (IMG_EXT.test(name)) return localUrl(slug, name, true);
     return st.legacy.sets[slug] ? legacyUrl(st.legacy.sets[slug], name, "mip") : "";
   }
+  $("statementOnShow").addEventListener("change", function (e) {
+    if (e.target.checked) st.site.statementOnSlideshow = true; else delete st.site.statementOnSlideshow;
+    touchContent(); sendRender(); go("index.html");
+  });
   function renderHero() {
+    $("statementOnShow").checked = !!st.site.statementOnSlideshow;
     var list = $("heroList"); list.innerHTML = "";
     (st.site.heroPhotos || []).forEach(function (ref, i) {
       var item = el("div", { class: "hero-item", draggable: "true" }, [el("img", { src: heroSrc(ref), alt: "" }), el("small", { text: ref }), el("button", { class: "x", type: "button", title: "Remove from the slideshow", text: "✕", onclick: function () { removeHero(i); } })]);

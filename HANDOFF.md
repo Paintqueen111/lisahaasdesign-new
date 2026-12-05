@@ -182,3 +182,8 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 - Site: `categories()` flattens children (with `parent` and `_path` = `categories.i.children.j.`); home wall shows top-level only; a parent gallery page shows project tiles, then its own photos under "More photos"; a project page has a "← parent" link and steps through sibling projects. Public site shows a project only once it has photos and isn't hidden; the editor preview shows all.
 - Editor: projects are listed under their gallery in the Galleries tab (rename, ▲▼, ●, ↗ add photos, ✕, "+ Add a project"); the Photos gallery picker lists them as "Cool Projects › Name".
 - Gallery order changed by request: Finer Art before Textures; Furniture/Glazing/Distressed Wood swapped around.
+
+## 15. Slideshow v2 (2 Dec 2026)
+
+- Home slideshow is now 17 composite slides (2600×1000, 2.6:1) in `images/site/slideshow-2/`, built in the cloud by `ss2/compose.py` from Desktop › aslideshow: each slide = an overall/room shot + close-up detail(s) of the same project, or 2–3 related photos side by side (portrait/square photos grouped so they aren't cut to slivers). Old 3.2:1 strips stay in `images/site/slideshow/`; old list in `js/backup-slideshow-1/heroPhotos.json`.
+- `.show` band is `aspect-ratio: 2.6/1` (max 680px tall). `SITE.statementOnSlideshow` (editor: Settings › Home-page slideshow checkbox) puts the "I am…" statement + license over the bottom of the band with a dark gradient; on phones (≤760px) it drops below the band.

@@ -9,9 +9,9 @@ window.SITE = {
   "license": "CA Lic #1034190",
   "phoneCell": "(831) 595-2819",
   "phoneHome": "(831) 375-3776",
-  "fax": "(831) 375-3011",
+  "fax": "",
   "email": "Paintqueen@gmail.com",
-  "logo": "images/site/logo.png",
+  "logo": "images/site/logo-oval-phone.png",
   "links": {
     "houzz": "http://www.houzz.com/browseReviews/paintqueenlisa/lisa-haas-design-and-paint-aka-acanthus/p/10",
     "facebook": "http://www.facebook.com/pages/Paintqueen-and-Dynamite-Designs/336252486394440",
@@ -19,43 +19,31 @@ window.SITE = {
     "press": "press.html",
     "google": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
   },
-  "intro": "I am an artist and painting contractor, and the chief instigator of this wonderful team of artists, painters, and other painting contractors. Together we deliver a full line of decorative painting and regular painting services. I also provide color and design consulting. Design and color sense with 20-plus years of experience gives our team a spectacular edge on every project.",
+  "intro": "I am a diversely skilled Artist and Painting Contractor, plus the chief instigator of a wonderful team of artists and painters. We offer decorative and regular painting services, color and design consulting, and much more, with 25-plus years of experience behind every project. Just want your house painted? Don't be intimidated — my team does incredible straight paint!",
   "introNote": "Licensed, bonded and insured.",
-  "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced to give you any inspiration for your home, space or project.",
+  "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced to give you INSPIRATION for your home, space or project.",
   "heroPhotos": [
-    "images/site/slideshow/01-ship-mural.jpg",
-    "images/site/slideshow/03-fox-mural.jpg",
-    "images/site/slideshow/04-ceiling-medallion.jpg",
-    "images/site/slideshow/05-painted-caravan.jpg",
-    "images/site/slideshow/06-forest-mural.jpg",
-    "images/site/slideshow/07-mermaid-mural.jpg",
-    "images/site/slideshow/08-stenciled-alcove.jpg",
-    "images/site/slideshow/09-sunset-mural.jpg",
-    "images/site/slideshow/10-framed-painting.jpg",
-    "images/site/slideshow/11-scallop-wall.jpg",
-    "images/site/slideshow/12-map-mural.jpg",
-    "images/site/slideshow/13-painted-panels.jpg",
-    "images/site/slideshow/14-moon-and-pine.jpg",
-    "images/site/slideshow/15-painted-beams.jpg",
-    "images/site/slideshow/16-safe-and-scale.jpg",
-    "images/site/slideshow/17-iris-relief.jpg",
-    "images/site/slideshow/18-floral-ceiling.jpg",
-    "images/site/slideshow/19-black-and-gold-doors.jpg",
-    "images/site/slideshow/20-seagulls.jpg",
-    "images/site/slideshow/21-branch-ceiling.jpg",
-    "images/site/slideshow/22-blossom-wall.jpg",
-    "images/site/slideshow/23-tent-ceiling.jpg",
-    "images/site/slideshow/24-storybook-farms-signs.jpg",
-    "images/site/slideshow/25-pattern-wall.jpg",
-    "images/site/slideshow/26-village-mural.jpg",
-    "images/site/slideshow/27-distressed-wood.jpg",
-    "images/site/slideshow/28-stenciled-arch.jpg",
-    "images/site/slideshow/29-stenciled-arch-2.jpg",
-    "images/site/slideshow/30-carved-ceiling.jpg",
-    "images/site/slideshow/31-scroll-panels.jpg",
-    "images/site/slideshow/32-salon-mural.jpg",
-    "images/site/slideshow/33-exterior-colors.jpg",
-    "images/site/slideshow/34-kitchen-finishes.jpg"
+    "images/site/slideshow-4/01-ship-mural.jpg",
+    "images/site/slideshow-4/02-stenciled-arches.jpg",
+    "images/site/slideshow-4/03-fox-theater-mural.jpg",
+    "images/site/slideshow-4/04-iris-mural.jpg",
+    "images/site/slideshow-4/05-painted-ceilings.jpg",
+    "images/site/slideshow-4/06-african-sunset-mural.jpg",
+    "images/site/slideshow-4/07-cardones-stone-barns.jpg",
+    "images/site/slideshow-4/08-italian-village-mural.jpg",
+    "images/site/slideshow-4/09-middle-earth-map.jpg",
+    "images/site/slideshow-4/10-art-deco-lobby.jpg",
+    "images/site/slideshow-4/11-golden-state-theater.jpg",
+    "images/site/slideshow-4/12-cowboy-mural.jpg",
+    "images/site/slideshow-4/13-cypress-inn.jpg",
+    "images/site/slideshow-4/14-safe-restoration.jpg",
+    "images/site/slideshow-4/15-rotunda-stencil.jpg",
+    "images/site/slideshow-4/16-gypsy-caravan.jpg",
+    "images/site/slideshow-4/17-whale-mural.jpg",
+    "images/site/slideshow-4/18-decorative-finishes.jpg",
+    "images/site/slideshow-4/19-murals-and-signs-at-work.jpg",
+    "images/site/slideshow-4/20-fine-art.jpg",
+    "images/site/slideshow-4/21-hand-painted-signs.jpg"
   ],
   "nav": [
     {
@@ -65,6 +53,10 @@ window.SITE = {
     {
       "label": "Galleries",
       "href": "index.html#galleries"
+    },
+    {
+      "label": "Special Projects",
+      "href": "gallery.html?c=paint-colors"
     },
     {
       "label": "Services & rates",
@@ -179,7 +171,7 @@ window.SITE = {
     },
     {
       "slug": "paint-colors",
-      "title": "Cool Projects",
+      "title": "Special Projects",
       "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me.",
       "children": [
         {
@@ -190,27 +182,51 @@ window.SITE = {
         },
         {
           "slug": "cool-projects-2",
-          "title": "Project 2"
+          "title": "Hogs Breath Inn Murals, signage, and art"
         },
         {
           "slug": "cool-projects-3",
-          "title": "Project 3"
+          "title": "Fox Theater Mural",
+          "blurb": "Large scale exterior Mural I designed for the back of the Fox Theater in Salinas. Luckily I had some help from my friends Hanif Panni and Ashley Passey"
         },
         {
           "slug": "cool-projects-4",
-          "title": "Project 4"
+          "title": "Golden State Theater restoration",
+          "blurb": "This is an ongoing project as it is a 100 year old bldg with age taking its toll. We recently did the lobby ceiling ,the stairwell, above the sound area and some main auditorium walls. Many thanks from Kevin and Remy from Shorts fine Painting and art and paint by Erin Fell and Chelsea Gardner."
         },
         {
           "slug": "cool-projects-5",
-          "title": "Project 5"
+          "title": "Safe Restoration",
+          "blurb": "This safe from the late 1800 was rusted and faded. I traced all the designs I could still see. Kevin and Remy from Shorts Fine Painting sanded it down to raw metal and primed and painted black. I then re created the pin striping and added new artwork wher the old once was. We then clear coated several times! and it got put back together."
         },
         {
           "slug": "cool-projects-6",
-          "title": "Project 6"
+          "title": "Cypress Inn Carmel",
+          "blurb": "I worked on this project 10 years ago creating moroccan style stencils for Terrys bar and Niches. I also hand painted all the hall signs that point to every room around the hotel. Recently  we expanded on Terrys bar moroccan theme with designer Charles Gruwell to make the walls and ceiling. Thankin Erin Feller for the fantastic help!"
         },
         {
           "slug": "cool-projects-7",
-          "title": "Project 7"
+          "title": "Art Deco Lobby",
+          "blurb": "We went full out on this lobby for the apartment entrance for this wonderful  historic art deco building in Salinas. We made stencils for doors, elevators,  and all sorts of designs to enhance  this entrance and and hallway!"
+        },
+        {
+          "slug": "cool-projects-8",
+          "title": "Stone Barns/Cardone's",
+          "blurb": "This is an amazing house we worked on for almost 3 years straight and are still going back to maintain it.  The owner, designer, and creator of this house, Anne Cardone is a true Artist with impeccable taste! We worked wonderfully together!  We did all the exterior and interior wood, cabinets, wall, doors, trim with some sort of \"specialty finish\" from day one of breaking ground. The exterior was made to look like old barns and the interior has more fabulous areas than you can imagine. These are mostly terrible old iphone pics but one day I will go back and professionally photograph!"
+        },
+        {
+          "slug": "cool-projects-9",
+          "title": "The Film Dress",
+          "blurb": "This was a project I had an idea for and was perfect timing to enter it into the Big Sur Fashion Show where all clothing  is made from trash or recycled items! I asked my talented ,electrical engineer, son Kevin to collaborate on making this idea happen! I found old film strips on Ebay, etsy and the like for discounts. Surprisingly old film can be expensive. I ended up with short reels of 70 mm movie film, some negative film and and old terminator movie. I got a model ( The wonderful Michelle Magdalena Maddox)  and made a  pattern to fit her and began sewing film strips together with clear thread. Kevin made a mannequin modeling her shape to make the underlying lighting suit that sets this up to be really seen! He sewed led lighting strips and battery packs to the stretchable suit. I made a paper underlining dress to defuse the light. The results were spectacular!"
+        },
+        {
+          "slug": "cool-projects-10",
+          "title": "Gypsy Caravan",
+          "blurb": "My clients dream was to have a Gypsy Caravan in her yard to relax and create in. She found the perfect Caravan creator and builder in Sedar Ayres Wagon company!  I worked closely with Jill and Sedar and Andy to design and create  dimensional add ons with my perception of old school gypsy caravan art and design! I loved every second of this free flow hand painting on wood to create the feel everyone wanted! It is a true gem project!"
+        },
+        {
+          "slug": "cool-projects-11",
+          "title": "Project 11"
         }
       ]
     },
@@ -218,22 +234,22 @@ window.SITE = {
       "slug": "team",
       "title": "The Usual Team",
       "hidden": true,
-      "blurb": "We work with several Monterey Peninsula independent artists, painting contractors, and great people that we love. We appreciate their attention to detail and beautiful work. We are happy to work with your own decorators, consultants and painters, but we enjoy recommending some of our favorites."
+      "blurb": "I work with several Monterey Peninsula independent artists, painting contractors, and great people that I love and know do good work! We appreciate their attention to detail and team spirit! We are happy to work with your own decorators, consultants and painters, but we enjoy recommending some of our favorites."
     }
   ],
   "services": {
     "heading": "What we do",
-    "lead": "We provide all  contract painting and artistic services: decorative painting, regular painting, color consulting, custom finishes, artwork and event decor. We also consult on color and design through construction, and design logos and graphics. Ask us about every area of your project.",
+    "lead": "We provide all  contract painting and artistic services: decorative painting, regular painting, color consulting, custom finishes, artwork and event decor. I also consult on elements and design through the construction process! Ask us about every area of your project.",
     "items": [
       "Full-service painting and finishing of walls, cabinets, furniture and more",
-      "Perfection in color consulting",
+      "Perfection in color consulting and matching",
       "Faux, rustic and modern treatments, custom or replicated",
       "Custom art, murals and signage: on the wall, fixed or moveable",
-      "Hand-drawn and hand-cut stencils, and their application",
+      "Hand-drawn and hand-cut stencils, and application",
       "Broad-spectrum design consulting: finishing in all phases of construction and renovation, colors and sheens, wood stains, overall decor, furniture placement, tile design and more",
-      "Event support: signage, atmosphere, decorations, woman-power",
-      "Help with exterior elements: doors, windows, stone, pavers, fencing, roofing",
-      "Help with interior elements: hardware, electrical, tile and stone, countertops, floors",
+      "Event support: signage, atmosphere, decorations, overall woman-power",
+      "Consult for exterior elements: doors, windows, stone, pavers, fencing, roofing",
+      "Consult for interior elements: hardware, electrical, tile and stone, countertops, floors",
       "Personal shopping, decision making, and general two cents"
     ],
     "ratesHeading": "Rates and terms",
@@ -438,13 +454,22 @@ window.SITE = {
     "intro": "Stories about our murals, restorations and decorative painting in local papers and magazines.",
     "items": [
       {
+        "outlet": "Carmel Magazine",
+        "headline": "A Century in the Spotlight",
+        "date": "Winter 2026",
+        "author": "Michael Chatfield",
+        "summary": "Lisa is interviewed for this story on the Golden State Theatre’s 100th anniversary, talking about restoring the theatre’s original paintwork and recreating the lobby ceiling panels on canvas.",
+        "url": "https://carmelmagazine.com/26wi/a-century-in-the-spotlight",
+        "photo": "images/press/golden-state-ceiling-canvases.jpg"
+      },
+      {
         "outlet": "Monterey County Weekly",
         "headline": "Golden State Theatre’s restored lobby is a step into the architectural wonders of its time",
         "date": "November 12, 2026",
         "author": "Agata Popęda",
         "summary": "Lisa’s crew brings the theatre lobby’s walls and ceiling back to their original 1926 design, with the mezzanine next on her wish list.",
         "url": "https://www.montereycountynow.com/people/831/golden-state-theatre-s-restored-lobby-is-a-step-into-the-architectural-wonders-of-its/article_e73f06bb-636f-48fa-9896-43c2f5a0a913.html",
-        "photo": "images/press/golden-state-theatre-lobby.jpg"
+        "photo": "images/press/screenshot-2026-12-04-at-9-35-05-pm.jpg"
       },
       {
         "outlet": "The Carmel Pine Cone",
@@ -525,7 +550,7 @@ window.SITE = {
         "author": "Ivan Garcia",
         "summary": "A People (831) profile of Lisa and her crew of decorative painters.",
         "url": "https://www.montereycountynow.com/people/831/the-lisa-haas-design-and-paint-team-beautifies-homes-with-exuberance/article_56fe4984-0ccf-11e6-8004-7309c6f7fe04.html",
-        "photo": "hand-painting/img-e5407-1.jpg"
+        "photo": "images/press/screenshot-2026-12-04-at-9-31-50-pm.jpg"
       },
       {
         "outlet": "Monterey Bay Adventures",
@@ -549,8 +574,9 @@ window.SITE = {
         "author": "",
         "summary": "An Image Makers feature on Lisa and Natalie Taggart and the faux finishes, painted cabinetry and custom details they create for local homes.",
         "url": "https://www.montereycountynow.com/news/local_news/faux-finish-artists-make-any-wall-look-like-a-fantasy-come-true/article_badee594-c6f9-560f-8f82-0573c5548efc.html",
-        "photo": "textures/img-3787.jpg"
+        "photo": "images/press/screenshot-2026-12-04-at-9-31-08-pm.jpg"
       }
     ]
-  }
+  },
+  "statementOnSlideshow": true
 };

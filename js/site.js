@@ -168,9 +168,12 @@
   function renderHeader(mount) {
     var current = pageName() + (location.search || "").replace(/[?&]edit=1/, "").replace(/^&/, "?");
     var nav = h("nav", { class: "site-nav", id: "site-nav", "aria-label": "Site" });
+    // on a project page, its section (e.g. Special Projects) is the current menu item
+    var parentLink = null, here = (/[?&]c=([^&]+)/.exec(location.search) || [])[1];
+    if (pageName() === "gallery.html" && here) categories().forEach(function (c) { if (c.slug === decodeURIComponent(here) && c.parent) parentLink = "gallery.html?c=" + c.parent; });
     (S.nav || []).forEach(function (item) {
       var a = h("a", { href: item.href, text: item.label });
-      var isCurrent = item.href === current || (item.href === "index.html" && current === "index.html");
+      var isCurrent = item.href === current || (item.href === "index.html" && current === "index.html") || item.href === parentLink;
       if (isCurrent) a.setAttribute("aria-current", "page");
       if (/^https?:/i.test(item.href)) { a.target = "_blank"; a.rel = "noopener"; }
       nav.appendChild(a);
@@ -238,6 +241,29 @@
   }
 
   /* ---------- home ---------- */
+  // On wide screens the logo sits up top, just to the left of "Home" in the menu.
+  // Where there isn't room for that, it stays in the slideshow's top-left corner (set in style.css).
+  function placeLogoByMenu(logo) {
+    function place() {
+      logo.style.left = ""; logo.style.top = "";
+      if (window.innerWidth <= 820 || !logo.parentNode) return;
+      var home = document.querySelector(".site-nav a"), header = document.querySelector(".site-header");
+      if (!home || !header) return;
+      var hr = home.getBoundingClientRect(), hd = header.getBoundingClientRect();
+      var wr = logo.parentNode.getBoundingClientRect(), lr = logo.getBoundingClientRect();
+      if (!lr.width) return;
+      var left = hr.left - 28 - lr.width;          // right edge just before "Home"
+      if (left < 8) return;                         // not enough room beside the menu
+      logo.style.left = (left - wr.left) + "px";
+      logo.style.top = (hd.top + 6 - wr.top + lr.height / 2) + "px";   // style.css centres it with translateY(-50%)
+    }
+    function soon() { (window.requestAnimationFrame || setTimeout)(place); }
+    soon();
+    logo.addEventListener("load", soon);
+    window.addEventListener("resize", soon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  }
+
   function renderHome(root) {
     var cats = visibleCategories();
     var heroRefs = (S.heroPhotos || []).map(function (r) { return resolveRef(r, "full"); }).filter(Boolean);
@@ -245,6 +271,7 @@
     // With slideshow photos, the logo sits on top of them; without, it stands on its own.
     var show = heroRefs.length ? buildSlideshow(heroRefs, logo) : null;
     var masthead = show ? null : h("div", { class: "masthead" }, [logo]);
+    if (show) placeLogoByMenu(logo);
     var note = textOrPlaceholder(S.introNote, "Short line under the statement");
     var hero = h("section", { class: "statement-wrap" }, [
       editable(h("p", { class: "statement", text: S.intro }), "intro"),
@@ -261,17 +288,20 @@
     cats.forEach(function (cat) {
       wall.appendChild(galleryTile(cat));
     });
+    // the statement can sit over the bottom of the slideshow (Settings › Home-page slideshow)
+    var onShow = show && S.statementOnSlideshow;
+    if (onShow) { hero.classList.add("on-show"); show.classList.add("has-text"); show.appendChild(hero); }
     if (masthead) root.appendChild(masthead);
     if (show) root.appendChild(show);
-    root.appendChild(hero);
+    if (!onShow) root.appendChild(hero);
     root.appendChild(h("div", { class: "wrap" }, [intro, wall]));
   }
 
+  // Tiles show no photo counts (big numbers can put visitors off); the editor still flags empty galleries.
   function tileCount(cat) {
+    if (!EDIT) return "";
     var kids = (cat.children || []).length ? childrenOf(cat) : [];
-    if (kids.length) return kids.length + (kids.length === 1 ? " project" : " projects");
-    var n = photosFor(cat.slug).length;
-    return n ? n + (n === 1 ? " photo" : " photos") : (EDIT ? "no photos yet" : "");
+    return kids.length || photosFor(cat.slug).length ? "" : "no photos yet";
   }
   function galleryTile(cat) {
     var cover = coverFor(cat);
@@ -279,7 +309,7 @@
     if (cover.fallback && cover.fallback !== cover.src) img.onerror = function () { img.onerror = null; img.src = cover.fallback; };
     return h("a", { class: "tile" + (cover.src ? "" : " tile-empty"), href: "gallery.html?c=" + encodeURIComponent(cat.slug), "data-slug": cat.slug }, [
       img,
-      h("span", { class: "tile-title" }, [cat.title, h("span", { class: "tile-count", text: tileCount(cat) })])
+      h("span", { class: "tile-title" }, [cat.title, tileCount(cat) ? h("span", { class: "tile-count", text: tileCount(cat) }) : null])
     ]);
   }
 

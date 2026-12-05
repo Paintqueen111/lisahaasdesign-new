@@ -63,11 +63,13 @@
       <div id="processing" class="processing" hidden></div>
       <div id="selectedInfo" class="selected-info" hidden></div>
       <h3 class="sub">Your photos <span id="localCount" class="muted"></span></h3>
-      <p class="hint" id="localHint">Drag to reorder. Click the star to make a photo the gallery's cover tile.</p>
+      <p class="hint" id="localHint">Drag to reorder. Click the star to make a photo the gallery's cover tile. To move several at once: hold <b>⌘ Command</b> and click each photo (or click the first and <b>Shift</b>-click the last), then drag them or use the buttons that appear.</p>
       <div id="localGrid" class="thumbs"></div>
+      <div id="legacySection">
       <h3 class="sub">From the old site <span id="legacyCount" class="muted"></span></h3>
       <p class="hint">These still load from the current site at lisahaasdesign.com. Remove any you don't want; they can be brought in as real files later.</p>
       <div id="legacyGrid" class="thumbs"></div>
+      </div>
     </div>
 
     <!-- ========== GALLERIES ========== -->
@@ -139,6 +141,7 @@
       <h3 class="sub">Home-page slideshow</h3>
       <p class="hint">Drop photos here to add them (they're resized for you and kept in images/site/slideshow). Drag to change the order, ✕ to remove. You can also pick any gallery photo in the Photos tab and press "Use in slideshow".</p>
       <div id="heroDrop" class="drop small"><strong>Drop slideshow photos here</strong> or <label class="link">choose files<input type="file" id="heroInput" accept="image/*" multiple hidden></label></div>
+      <label class="check"><input type="checkbox" id="statementOnShow"> Show the “I am…” statement over the bottom of the slideshow</label>
       <div id="heroList" class="hero-list"></div>
 
       <h3 class="sub">Reviews page</h3>
@@ -170,10 +173,16 @@
 <div id="toast" class="toast" hidden></div>
 
 <!-- current site data (used until a folder or GitHub connection is chosen) -->
-<script src="js/content.js"></script>
-<script src="js/legacy-photos.js"></script>
-<script src="js/photos.js"></script>
-<script src="js/captions.js"></script>
-<script src="js/admin.js"></script>
+<script>
+  // Always open with the newest saved files. Without this, Chrome can show an old copy of the editor
+  // when a tab is brought back from History or after Chrome restarts.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+  (function () {
+    var v = Date.now();
+    ["js/content.js", "js/legacy-photos.js", "js/photos.js", "js/captions.js", "js/admin.js"].forEach(function (src) {
+      document.write('<script src="' + src + '?v=' + v + '"><\/script>');
+    });
+  })();
+</script>
 </body>
 </html>
