@@ -19,6 +19,33 @@ window.SITE = {
     "press": "press.html",
     "google": "https://www.google.com/maps/place/Lisa+Haas+Design+and+Paint+(Acanthus)/data=!4m2!3m1!1s0x808de69771342c4d:0xf946a3294f81fe2"
   },
+  "siteUrl": "https://lisahaasdesign.com/",
+  "seoPlace": "Monterey & Carmel, CA",
+  "areasServed": [
+    "Monterey",
+    "Carmel-by-the-Sea",
+    "Pebble Beach",
+    "Pacific Grove",
+    "Carmel Valley",
+    "Seaside",
+    "Salinas",
+    "Big Sur"
+  ],
+  "specialties": [
+    "Decorative painting",
+    "Murals",
+    "Trompe l'oeil",
+    "Faux finishes",
+    "Venetian plaster",
+    "Cabinet painting",
+    "Furniture painting",
+    "Custom stencils",
+    "Hand-painted signs",
+    "Metallic finishes",
+    "Color consulting",
+    "Interior and exterior painting",
+    "Historic restoration painting"
+  ],
   "intro": "I am a diversely skilled Artist and Painting Contractor, plus the chief instigator of a wonderful team of artists and painters. We offer decorative and regular painting services, color and design consulting, and much more, with 25-plus years of experience behind every project. Just want your house painted? Don't be intimidated — my team does incredible straight paint!",
   "introNote": "Licensed, bonded and insured.",
   "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced to give you INSPIRATION for your home, space or project.",
@@ -83,146 +110,191 @@ window.SITE = {
     {
       "slug": "hand-painting",
       "title": "Decorative Hand Painting",
-      "cover": "img-6344.jpg"
+      "cover": "img-6344.jpg",
+      "seo": "Decorative hand painting by Lisa Haas Design & Paint: ornament, trompe l'oeil and custom painted details for homes and businesses in Monterey and Carmel.",
+      "blurb": "Decorative painting , ornamental painting, scenic painting, scrollwork"
     },
     {
       "slug": "murals",
       "title": "Murals, Realism & Art",
-      "cover": "whale-reef.jpg"
+      "cover": "whale-reef.jpg",
+      "seo": "Hand-painted murals, realism and art by Lisa Haas and team, from the giant fox on Salinas' Fox Theater to homes and businesses across the Monterey Peninsula.",
+      "blurb": "Murals, artwork, trompe-l'œil, specialty painting, faux finishing"
     },
     {
       "slug": "cabinets",
       "title": "Cabinets",
-      "cover": "img-4054.jpg"
+      "cover": "img-4054.jpg",
+      "seo": "Painted and refinished cabinets, from kitchens and baths to built-ins, with custom colors, glazes and finishes. Lisa Haas Design & Paint, Monterey and Carmel, CA.",
+      "blurb": "Decorative cabinets, Custom  cabinet painting, faux finished cabinets, stains,painted cabinets"
     },
     {
       "slug": "camouflage",
       "title": "Camouflage",
-      "cover": "img-3398.jpg"
+      "cover": "img-3398.jpg",
+      "seo": "Camouflage painting by Lisa Haas Design & Paint, decorative painters on the Monterey Peninsula. See examples from homes and businesses around Monterey and Carmel.",
+      "blurb": "Painted plugs and switchplates, Faux wood grain, faux marble, faux tile, Painted boulders"
     },
     {
       "slug": "fine-art",
       "title": "Finer Art",
-      "cover": "img-4671.jpg"
+      "cover": "img-4671.jpg",
+      "seo": "Fine art by Lisa Haas: paintings and commissioned artwork from a Monterey Peninsula muralist and decorative painter.",
+      "blurb": "Custom canvas paintings, fine art"
     },
     {
       "slug": "textures",
-      "title": "Textures & Finishes"
+      "title": "Textures & Finishes",
+      "seo": "Faux finishes and wall textures by Lisa Haas Design & Paint: layered, aged and textured looks for walls and ceilings in Monterey, Carmel and Pebble Beach.",
+      "blurb": "Decorative painting, faux finishes,"
     },
     {
       "slug": "stencils",
       "title": "Stencils",
-      "blurb": "Stencils are either designed, hand drawn and cut by us, or you can choose from our available library."
+      "blurb": "Stencils are either designed, hand drawn and cut by us, or you can choose from our available library. Custom stencils, Hand cut stencils",
+      "seo": "Custom stencils designed, hand drawn and cut by Lisa Haas Design & Paint, or chosen from our library, for walls, ceilings and doors on the Monterey Peninsula."
     },
     {
       "slug": "ceilings",
       "title": "Ceilings & Beams",
-      "cover": "img-7632-2.jpg"
+      "cover": "img-7632-2.jpg",
+      "seo": "Decorative painted ceilings and beams by Lisa Haas Design & Paint: finishes, ornament and wood looks for homes on the Monterey Peninsula, California."
     },
     {
       "slug": "fireplaces",
       "title": "Fireplaces & Oven Hoods",
-      "cover": "img-5101.jpg"
+      "cover": "img-5101.jpg",
+      "seo": "Faux-finished fireplaces, mantels and oven hoods by Lisa Haas Design & Paint, decorative painters in Monterey, Carmel and Pebble Beach, California.",
+      "blurb": "Embellishing fireplace hood, ovenhood art"
     },
     {
       "slug": "signage",
       "title": "Signage & Typography",
-      "cover": "photo-1-1.jpg"
+      "cover": "photo-1-1.jpg",
+      "seo": "Hand-painted signs and lettering by Lisa Haas Design & Paint, including work for the Hog's Breath Inn and the Cypress Inn in Carmel-by-the-Sea.",
+      "blurb": "Custom signage and graphic designs, Lettering"
     },
     {
       "slug": "furniture",
       "title": "Furniture",
-      "cover": "img-e3881.jpg"
+      "cover": "img-e3881.jpg",
+      "seo": "Painted and refinished furniture: decorative finishes, distressing and hand-painted designs by Lisa Haas Design & Paint on the Monterey Peninsula.",
+      "blurb": "Custom furniture, handpainted furniture, refinished furniture, faux finishes"
     },
     {
       "slug": "glazing",
-      "title": "Glazing"
+      "title": "Glazing",
+      "seo": "Glazes and color washes that add depth and age to walls, cabinets and trim. Decorative painting by Lisa Haas Design & Paint in Monterey and Carmel, CA.",
+      "blurb": "Glazing walls, faux finishes"
     },
     {
       "slug": "doors",
-      "title": "Doors"
+      "title": "Doors",
+      "seo": "Painted doors with wood-grain, faux finishes and hand-painted details by Lisa Haas Design & Paint for homes and businesses on the Monterey Peninsula.",
+      "blurb": "Custom door finishes, old world doors, decorative door finishes,"
     },
     {
       "slug": "distressed-wood",
-      "title": "Distressed Wood"
+      "title": "Distressed Wood",
+      "seo": "Distressed and aged wood finishes that make new wood look old, from weathered barn looks to antique patina. Lisa Haas Design & Paint, Monterey Peninsula.",
+      "blurb": "Old world wood finishes, Distressed wood finishes, faux finished"
     },
     {
       "slug": "metallic",
-      "title": "Metallic"
+      "title": "Metallic",
+      "seo": "Metallic paint finishes in gold, silver and bronze tones for walls, ceilings, furniture and details by Lisa Haas Design & Paint, Monterey Peninsula.",
+      "blurb": "Metallic designs, Gilding, silver leaf, antique finish"
     },
     {
       "slug": "plaster",
       "title": "Plaster",
-      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches. I also can paint directly on plaster finishes."
+      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches. I also can paint directly on plaster finishes.",
+      "seo": "Venetian and Marmorino plaster, plus corrective painting on integral plaster damaged by water or patches. Lisa Haas Design & Paint, Monterey and Carmel."
     },
     {
       "slug": "interior",
-      "title": "Interior"
+      "title": "Interior",
+      "seo": "Interior painting, color consulting and decorative finishes for homes on the Monterey Peninsula by Lisa Haas Design & Paint and team.",
+      "blurb": "Faux finishes, Interior design and pain, painted floors"
     },
     {
       "slug": "exterior",
       "title": "Exterior Transformations",
-      "blurb": "Exterior transformations: colors, finishes and looks we have achieved."
+      "blurb": "Exterior transformations: colors, finishes and looks we have achieved.",
+      "seo": "Exterior painting transformations: colors, finishes and looks for homes and businesses in Monterey, Carmel, Pebble Beach and Pacific Grove."
     },
     {
       "slug": "graphics",
       "title": "Creative Art & Graphics",
-      "blurb": "Art in all media forms is our passion."
+      "blurb": "Art in all media forms is our passion. Film dress, Decoupage, Tshirts, Gypsy caravan, western wagon",
+      "seo": "Creative art and graphics by Lisa Haas: art in all media, from design and illustration to painted artwork. Monterey Peninsula, California."
     },
     {
       "slug": "paint-colors",
       "title": "Special Projects",
       "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me.",
+      "seo": "Special projects by Lisa Haas Design & Paint: the Golden State Theatre restoration, the Fox Theater mural, Hog's Breath Inn, Cypress Inn, an 1800s safe and more.",
       "children": [
         {
           "slug": "cool-projects-1",
           "title": "Middle Earth Map and cabinet",
           "cover": "img-1174.jpg",
-          "blurb": "This is a super fun project we have been working on and  still are doing finishes and adding to the room."
+          "blurb": "This is a super fun project we have been working on and  still are doing finishes and adding to the room.",
+          "seo": "A hand-painted Middle-earth map and cabinet in a client's home: an ongoing decorative painting project by Lisa Haas Design & Paint on the Monterey Peninsula."
         },
         {
           "slug": "cool-projects-2",
-          "title": "Hogs Breath Inn Murals, signage, and art"
+          "title": "Hogs Breath Inn Murals, signage, and art",
+          "seo": "Murals, signage and art by Lisa Haas Design & Paint for the reborn Hog's Breath Inn in Carmel-by-the-Sea, including the patio mural and Eastwood-themed art.",
+          "blurb": "Murals, signage and art for the reborn Hog's Breath Inn in Carmel-by-the-Sea: the patio mural, Eastwood-themed artwork, the touched-up historic sign and a stencil that nods to the year the Hog's Breath opened."
         },
         {
           "slug": "cool-projects-3",
           "title": "Fox Theater Mural",
-          "blurb": "Large scale exterior Mural I designed for the back of the Fox Theater in Salinas. Luckily I had some help from my friends Hanif Panni and Ashley Passey"
+          "blurb": "Large scale exterior Mural I designed for the back of the Fox Theater in Salinas. Luckily I had some help from my friends Hanif Panni and Ashley Passey",
+          "seo": "The giant art deco fox mural on the back of the Fox Theater in Salinas, designed and painted by Lisa Haas with Hanif Panni and Ashley Passey."
         },
         {
           "slug": "cool-projects-4",
           "title": "Golden State Theater restoration",
-          "blurb": "This is an ongoing project as it is a 100 year old bldg with age taking its toll. We recently did the lobby ceiling ,the stairwell, above the sound area and some main auditorium walls. Many thanks from Kevin and Remy from Shorts fine Painting and art and paint by Erin Fell and Chelsea Gardner."
+          "blurb": "This is an ongoing project as it is a 100 year old bldg with age taking its toll. We recently did the lobby ceiling ,the stairwell, above the sound area and some main auditorium walls. Many thanks from Kevin and Remy from Shorts fine Painting and art and paint by Erin Fell and Chelsea Gardner.",
+          "seo": "Restoring the 100-year-old Golden State Theatre in Monterey: lobby ceiling, stairwell and auditorium walls painted by Lisa Haas and team."
         },
         {
           "slug": "cool-projects-5",
           "title": "Safe Restoration",
-          "blurb": "This safe from the late 1800 was rusted and faded. I traced all the designs I could still see. Kevin and Remy from Shorts Fine Painting sanded it down to raw metal and primed and painted black. I then re created the pin striping and added new artwork wher the old once was. We then clear coated several times! and it got put back together."
+          "blurb": "This safe from the late 1800 was rusted and faded. I traced all the designs I could still see. Kevin and Remy from Shorts Fine Painting sanded it down to raw metal and primed and painted black. I then re created the pin striping and added new artwork wher the old once was. We then clear coated several times! and it got put back together.",
+          "seo": "Restoring an 1800s safe: its pinstriping and artwork traced, recreated and hand-painted by Lisa Haas, with Shorts Fine Painting. Monterey Peninsula."
         },
         {
           "slug": "cool-projects-6",
           "title": "Cypress Inn Carmel",
-          "blurb": "I worked on this project 10 years ago creating moroccan style stencils for Terrys bar and Niches. I also hand painted all the hall signs that point to every room around the hotel. Recently  we expanded on Terrys bar moroccan theme with designer Charles Gruwell to make the walls and ceiling. Thankin Erin Feller for the fantastic help!"
+          "blurb": "I worked on this project 10 years ago creating moroccan style stencils for Terrys bar and Niches. I also hand painted all the hall signs that point to every room around the hotel. Recently  we expanded on Terrys bar moroccan theme with designer Charles Gruwell to make the walls and ceiling. Thankin Erin Feller for the fantastic help!",
+          "seo": "Moroccan stencils, Terry's bar walls and ceiling, and hand-painted hall signs at the Cypress Inn in Carmel-by-the-Sea by Lisa Haas Design & Paint."
         },
         {
           "slug": "cool-projects-7",
           "title": "Art Deco Lobby",
-          "blurb": "We went full out on this lobby for the apartment entrance for this wonderful  historic art deco building in Salinas. We made stencils for doors, elevators,  and all sorts of designs to enhance  this entrance and and hallway!"
+          "blurb": "We went full out on this lobby for the apartment entrance for this wonderful  historic art deco building in Salinas. We made stencils for doors, elevators,  and all sorts of designs to enhance  this entrance and and hallway!",
+          "seo": "Art deco stencils and finishes for the lobby, doors and elevators of a historic apartment building in Salinas, by Lisa Haas Design & Paint."
         },
         {
           "slug": "cool-projects-8",
           "title": "Stone Barns/Cardone's",
-          "blurb": "This is an amazing house we worked on for almost 3 years straight and are still going back to maintain it.  The owner, designer, and creator of this house, Anne Cardone is a true Artist with impeccable taste! We worked wonderfully together!  We did all the exterior and interior wood, cabinets, wall, doors, trim with some sort of \"specialty finish\" from day one of breaking ground. The exterior was made to look like old barns and the interior has more fabulous areas than you can imagine. These are mostly terrible old iphone pics but one day I will go back and professionally photograph!"
+          "blurb": "This is an amazing house we worked on for almost 3 years straight and are still going back to maintain it.  The owner, designer, and creator of this house, Anne Cardone is a true Artist with impeccable taste! We worked wonderfully together!  We did all the exterior and interior wood, cabinets, wall, doors, trim with some sort of \"specialty finish\" from day one of breaking ground. The exterior was made to look like old barns and the interior has more fabulous areas than you can imagine. These are mostly terrible old iphone pics but one day I will go back and professionally photograph!",
+          "seo": "Three years of specialty finishes on a barn-style home: aged exterior wood, cabinets, walls, doors and trim by Lisa Haas Design & Paint."
         },
         {
           "slug": "cool-projects-9",
           "title": "The Film Dress",
-          "blurb": "This was a project I had an idea for and was perfect timing to enter it into the Big Sur Fashion Show where all clothing  is made from trash or recycled items! I asked my talented ,electrical engineer, son Kevin to collaborate on making this idea happen! I found old film strips on Ebay, etsy and the like for discounts. Surprisingly old film can be expensive. I ended up with short reels of 70 mm movie film, some negative film and and old terminator movie. I got a model ( The wonderful Michelle Magdalena Maddox)  and made a  pattern to fit her and began sewing film strips together with clear thread. Kevin made a mannequin modeling her shape to make the underlying lighting suit that sets this up to be really seen! He sewed led lighting strips and battery packs to the stretchable suit. I made a paper underlining dress to defuse the light. The results were spectacular!"
+          "blurb": "This was a project I had an idea for and was perfect timing to enter it into the Big Sur Fashion Show where all clothing  is made from trash or recycled items! I asked my talented ,electrical engineer, son Kevin to collaborate on making this idea happen! I found old film strips on Ebay, etsy and the like for discounts. Surprisingly old film can be expensive. I ended up with short reels of 70 mm movie film, some negative film and and old terminator movie. I got a model ( The wonderful Michelle Magdalena Maddox)  and made a  pattern to fit her and began sewing film strips together with clear thread. Kevin made a mannequin modeling her shape to make the underlying lighting suit that sets this up to be really seen! He sewed led lighting strips and battery packs to the stretchable suit. I made a paper underlining dress to defuse the light. The results were spectacular!",
+          "seo": "The Film Dress: a lit gown sewn from old movie film by Lisa Haas and her son Kevin for the Big Sur fashion show of recycled materials."
         },
         {
           "slug": "cool-projects-10",
           "title": "Gypsy Caravan",
-          "blurb": "My clients dream was to have a Gypsy Caravan in her yard to relax and create in. She found the perfect Caravan creator and builder in Sedar Ayres Wagon company!  I worked closely with Jill and Sedar and Andy to design and create  dimensional add ons with my perception of old school gypsy caravan art and design! I loved every second of this free flow hand painting on wood to create the feel everyone wanted! It is a true gem project!"
+          "blurb": "My clients dream was to have a Gypsy Caravan in her yard to relax and create in. She found the perfect Caravan creator and builder in Sedar Ayres Wagon company!  I worked closely with Jill and Sedar and Andy to design and create  dimensional add ons with my perception of old school gypsy caravan art and design! I loved every second of this free flow hand painting on wood to create the feel everyone wanted! It is a true gem project!",
+          "seo": "Hand-painted gypsy caravan art and dimensional details by Lisa Haas, created with Sedar Ayres Wagon Company for a client's backyard retreat."
         },
         {
           "slug": "cool-projects-11",

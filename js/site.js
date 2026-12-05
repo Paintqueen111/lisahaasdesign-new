@@ -57,6 +57,63 @@
   // In the editor, photos that are not saved yet are shown from memory.
   function u(path) { return (window.__BLOBS__ && window.__BLOBS__[path]) || path; }
 
+  /* ---------- search engines (Google etc.) ----------
+     Each page gets its own title and description, photos get descriptions
+     ("alt" text) Google Images can read, and the home page carries a small
+     "business card" (structured data) with name, phone, area and specialties.
+     The words come from content.js: each gallery's "seo" line, the area, etc. */
+  function place() { return S.seoPlace || (S.area || "").split(",")[0]; }
+  function areaName() { return (S.area || "Monterey Peninsula, California").split(",")[0]; }
+  function clip(t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length <= n ? t : t.slice(0, n - 1).replace(/[\s,;:]+\S*$/, "") + "…"; }
+  function absUrl(p) { try { return new URL(p, /^https?:/.test(location.href) ? location.href : (S.siteUrl || "https://lisahaasdesign.com/")).href; } catch (e) { return p; } }
+  function metaTag(attr, key, val) {
+    var m = document.head.querySelector("meta[" + attr + '="' + key + '"]');
+    if (!val) { if (m) m.parentNode.removeChild(m); return; }
+    if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.appendChild(m); }
+    m.setAttribute("content", val);
+  }
+  function setMeta(title, desc, image) {
+    if (title) document.title = title;
+    if (desc) metaTag("name", "description", clip(desc, 300));
+    var d = desc || (document.head.querySelector('meta[name="description"]') || {}).content || "";
+    metaTag("property", "og:site_name", S.name);
+    metaTag("property", "og:type", "website");
+    metaTag("property", "og:title", document.title);
+    metaTag("property", "og:description", clip(d, 300));
+    metaTag("property", "og:image", image ? absUrl(image) : "");
+    metaTag("name", "twitter:card", image ? "summary_large_image" : "summary");
+  }
+  // "Hand-painted mural – Murals, Realism & Art" or "Cabinets – Lisa Haas Design & Paint, Monterey Peninsula"
+  function photoAlt(title, caption) { return caption ? caption + " – " + title : title + " – " + S.name + ", " + areaName(); }
+  function nameFromFile(path) {
+    return String(path || "").split("/").pop().replace(IMG_EXT, "").replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").replace(/\b(\w)/, function (c) { return c.toUpperCase(); });
+  }
+  function seoFor(cat) { return cat.seo || clip(cat.blurb, 160) || (cat.title + " by " + S.name + ", decorative painters on the " + areaName() + "."); }
+  function businessData() {
+    var links = S.links || {};
+    var data = {
+      "@context": "https://schema.org", "@type": "HousePainter",
+      name: S.name, url: S.siteUrl || absUrl("index.html"),
+      logo: absUrl(S.logo), image: absUrl((S.heroPhotos || [])[0] || S.logo),
+      description: clip(S.intro, 300),
+      telephone: S.phoneCell || undefined, email: S.email || undefined,
+      address: { "@type": "PostalAddress", addressRegion: "CA", addressCountry: "US" },
+      areaServed: (S.areasServed || [areaName()]).map(function (n) { return { "@type": "City", name: n }; }),
+      knowsAbout: S.specialties || undefined,
+      sameAs: [links.instagram, links.facebook, links.houzz, links.google].filter(function (x) { return x && /^https?:/.test(x); })
+    };
+    var aka = String(S.aka || "").replace(/^aka\s+/i, "");
+    if (aka) data.alternateName = aka;
+    if (S.owner) data.founder = { "@type": "Person", name: S.owner };
+    return data;
+  }
+  function addBusinessData() {
+    if (EDIT) return;
+    var tag = document.getElementById("business-data");
+    if (!tag) { tag = document.createElement("script"); tag.type = "application/ld+json"; tag.id = "business-data"; document.head.appendChild(tag); }
+    tag.textContent = JSON.stringify(businessData());
+  }
+
   // Make an element editable in the editor. path = where the text lives in content.js.
   function editable(el, path, opts) {
     if (!EDIT || !path) return el;
@@ -220,7 +277,7 @@
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var band = h("section", { class: "show", "aria-label": "Featured work" });
     var slides = srcs.map(function (src, i) {
-      var img = h("img", { class: "show-img", alt: "", decoding: "async", draggable: "false" });
+      var img = h("img", { class: "show-img", alt: photoAlt(nameFromFile(src)), decoding: "async", draggable: "false" });
       img._src = src; band.appendChild(img); return img;
     });
     // the logo sits outside the faded band so its edges stay crisp
@@ -272,6 +329,8 @@
     var show = heroRefs.length ? buildSlideshow(heroRefs, logo) : null;
     var masthead = show ? null : h("div", { class: "masthead" }, [logo]);
     if (show) placeLogoByMenu(logo);
+    setMeta(null, null, heroRefs[0] || S.logo);
+    addBusinessData();
     var note = textOrPlaceholder(S.introNote, "Short line under the statement");
     var hero = h("section", { class: "statement-wrap" }, [
       editable(h("p", { class: "statement", text: S.intro }), "intro"),
@@ -305,7 +364,7 @@
   }
   function galleryTile(cat) {
     var cover = coverFor(cat);
-    var img = h("img", { src: cover.src, alt: "", loading: "lazy" });
+    var img = h("img", { src: cover.src, alt: photoAlt(cat.title), loading: "lazy" });
     if (cover.fallback && cover.fallback !== cover.src) img.onerror = function () { img.onerror = null; img.src = cover.fallback; };
     return h("a", { class: "tile" + (cover.src ? "" : " tile-empty"), href: "gallery.html?c=" + encodeURIComponent(cat.slug), "data-slug": cat.slug }, [
       img,
@@ -322,13 +381,13 @@
     var wrap = h("div", { class: "wrap" });
     root.appendChild(wrap);
     if (!cat) {
-      document.title = "Galleries — " + S.name;
+      setMeta("Galleries | " + S.name + ", " + place(), "Galleries of decorative painting, murals, cabinets, faux finishes, plaster, stencils, signage and more by " + S.name + " on the " + areaName() + ".");
       wrap.appendChild(h("div", { class: "gallery-head" }, [h("div", null, [h("h1", { text: "Galleries" })])]));
       var wall = h("div", { class: "wall" });
       visibleCategories().forEach(function (c) {
         var cover = coverFor(c);
         wall.appendChild(h("a", { class: "tile", href: "gallery.html?c=" + encodeURIComponent(c.slug) }, [
-          h("img", { src: cover.src, alt: "", loading: "lazy" }),
+          h("img", { src: cover.src, alt: photoAlt(c.title), loading: "lazy" }),
           h("span", { class: "tile-title" }, [c.title])
         ]));
       });
@@ -336,10 +395,11 @@
       return;
     }
     var photos = photosFor(slug);
-    document.title = cat.title + " — " + S.name;
     var base = cat._path || null;
     var parent = null;
     if (cat.parent) cats.forEach(function (c) { if (c.slug === cat.parent) parent = c; });
+    var altTitle = parent ? cat.title + ", " + parent.title : cat.title;
+    setMeta(cat.title + " | " + S.name + ", " + place(), seoFor(cat), (photos[0] && (photos[0].full || photos[0].grid)) || coverFor(cat).src);
     var kids = (cat.children || []).length ? childrenOf(cat) : [];
 
     var playBtn = h("button", { class: "btn", type: "button" }, [
@@ -373,7 +433,7 @@
       var grid = h("div", { class: "masonry" });
       var figs = [];
       photos.forEach(function (ph, i) {
-        var img = h("img", { src: ph.grid, alt: ph.caption || (cat.title + " " + (i + 1)), loading: "lazy", decoding: "async" });
+        var img = h("img", { src: ph.grid, alt: photoAlt(altTitle, ph.caption), loading: "lazy", decoding: "async" });
         if (ph.fallback && ph.fallback !== ph.grid) img.onerror = function () { img.onerror = null; img.src = ph.fallback; };
         var fig = h("figure", { "data-photo": i, "data-file": ph.file, "data-kind": ph.kind }, [
           h("button", { type: "button", "aria-label": "Open photo " + (i + 1) + " of " + photos.length, title: EDIT ? ph.file : null,
@@ -454,7 +514,7 @@
       cur = (i + photos.length) % photos.length;
       var ph = photos[cur];
       view.src = ph.full;
-      view.alt = ph.caption || (cat.title + " photo " + (cur + 1));
+      view.alt = photoAlt(altTitle, ph.caption);
       count.textContent = (cur + 1) + " / " + photos.length;
       cap.textContent = ph.caption || "";
       preload(cur + 1); preload(cur - 1);
@@ -495,7 +555,7 @@
   /* ---------- services ---------- */
   function renderServices(root) {
     var sv = S.services || {};
-    document.title = "Services & rates — " + S.name;
+    setMeta("Services & rates | " + S.name + ", " + place(), (S.services && S.services.lead) || ("Decorative painting, murals, faux finishes, cabinets and color consulting by " + S.name + " on the " + areaName() + "."));
     var page = h("div", { class: "wrap page" }, [
       editable(h("h1", { text: sv.heading || "What we do" }), "services.heading", { single: true }),
       editable(h("p", { class: "lead", text: sv.lead || "" }), "services.lead"),
@@ -518,7 +578,7 @@
 
   /* ---------- contact ---------- */
   function renderContact(root) {
-    document.title = "Contact — " + S.name;
+    setMeta("Contact | " + S.name + ", " + place(), "Contact " + (S.owner || S.name) + " for decorative painting, murals and finishes on the " + areaName() + (S.phoneCell ? ". Call " + S.phoneCell : "") + ".");
     function line(label, text, href, path) {
       var a = href ? h("a", { href: href, text: text }) : h("b", { text: text });
       return h("div", null, [h("span", { text: label }), editable(a, path, { single: true })]);
@@ -555,7 +615,7 @@
   function renderReviews(root) {
     var R = S.reviews || {};
     var items = (R.items || []).map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return EDIT || !x.r.hidden; });
-    document.title = "Reviews — " + S.name;
+    setMeta("Reviews | " + S.name + ", " + place(), "What clients say about " + S.name + ": reviews of our decorative painting, murals, cabinets and finishes on the " + areaName() + ".");
     var srcMap = {};
     (R.sources || []).forEach(function (s) { srcMap[s.name] = s; });
     var summary = h("div", { class: "rv-summary" }, (R.sources || []).map(function (s, i) {
@@ -685,7 +745,7 @@
   }
   function renderPress(root) {
     var PR = S.press || {};
-    document.title = (PR.heading || "Press") + " — " + S.name;
+    setMeta((PR.heading || "Press") + " | " + S.name + ", " + place(), PR.intro || ("Articles about " + S.owner + " and the " + S.name + " team in Carmel Magazine, Monterey County Weekly, The Carmel Pine Cone and more."));
     var items = (PR.items || []).map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return EDIT || !x.it.hidden; });
     var intro = textOrPlaceholder(PR.intro, "A sentence to introduce the articles");
     var list = h("div", { class: "pr-list" });

@@ -380,6 +380,29 @@
     var d = await crypto.subtle.digest("SHA-1", all);
     return Array.prototype.map.call(new Uint8Array(d), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
   }
+  // sitemap.xml lists every page and gallery so Google finds them all; robots.txt points Google to it
+  // and keeps the editor itself out of search results. Both are rewritten on each publish.
+  function siteBase() { return String(st.site.siteUrl || "https://lisahaasdesign.com/").replace(/\/?$/, "/"); }
+  function sitemapXml() {
+    var base = siteBase(), urls = [""], seen = {};
+    function add(href) { if (!href || /^(https?:|mailto:|tel:|#)/i.test(href) || /admin\.html/.test(href)) return; href = href.replace(/#.*$/, "").replace(/^index\.html$/, ""); if (seen[href]) return; seen[href] = 1; urls.push(href); }
+    seen[""] = 1;
+    (st.site.nav || []).forEach(function (n) { add(n.href); });
+    ["gallery.html", "services.html", "contact.html", "reviews.html", "press.html"].forEach(add);
+    function has(c) { return (st.photos[c.slug] || []).length || ((st.legacy.sets[c.slug] || {}).photos || []).length || (c.children || []).some(function (k) { return !k.hidden && (st.photos[k.slug] || []).length; }); }
+    (st.site.categories || []).forEach(function (c) {
+      if (c.hidden || !has(c)) return;
+      add("gallery.html?c=" + encodeURIComponent(c.slug));
+      (c.children || []).forEach(function (k) { if (!k.hidden && (st.photos[k.slug] || []).length) add("gallery.html?c=" + encodeURIComponent(k.slug)); });
+    });
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map(function (p) { return "  <url><loc>" + String(base + p).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</loc></url>"; }).join("\n") + "\n</urlset>\n";
+  }
+  function robotsTxt() { return "User-agent: *\nDisallow: /admin.html\n\nSitemap: " + siteBase() + "sitemap.xml\n"; }
+  async function writeIfChanged(path, text) {
+    var old = null; try { old = await fsReadText(path); } catch (e) {}
+    if (old !== text) await fsWrite(path, text);
+  }
   // Local folder -> GitHub: upload what differs, delete what is gone.
   async function publishFolder() {
     if (!st.dir) return;
@@ -388,6 +411,7 @@
     st.busy = true; st.doneText = ""; st.busyText = "Publishing: reading the folder…"; updateStatus(); $("publishLog").textContent = ""; showTab("settings");
     try { $("publishLog").hidden = false; $("publishLog").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
     try {
+      try { await writeIfChanged("sitemap.xml", sitemapXml()); await writeIfChanged("robots.txt", robotsTxt()); } catch (e) { log("Couldn't update the site map: " + e.message); }
       log("Reading the folder…");
       var local = await fsWalk(st.dir, "", []);
       log(local.length + " files in the folder. Checking what GitHub already has…");
@@ -776,6 +800,16 @@
   $("gallerySelect").addEventListener("change", function (e) { st.slug = e.target.value; st.selected = null; renderPhotos(); go("gallery.html?c=" + encodeURIComponent(st.slug)); });
 
   /* ---------------- galleries tab ---------------- */
+  // The short description Google shows under the page title in search results.
+  function seoEditor(c) {
+    var count = el("small", { class: "seo-count" });
+    function upd(v) { var n = (v || "").length; count.textContent = n + " characters" + (n > 160 ? " (Google usually shows about 155)" : ""); }
+    var ta = el("textarea", { rows: "3", maxlength: "300", placeholder: "One or two sentences: what it is, and where (e.g. Carmel, Monterey).",
+      oninput: function (e) { upd(e.target.value); },
+      onchange: function (e) { var v = e.target.value.replace(/\s+/g, " ").trim(); if (v) c.seo = v; else delete c.seo; touchContent(); } });
+    ta.value = c.seo || ""; upd(ta.value);
+    return el("details", { class: "seo-edit" }, [el("summary", { text: "Google description" + (c.seo ? "" : " (not written yet)") }), ta, count]);
+  }
   function renderGalleryList() {
     var list = $("galleryList"); list.innerHTML = "";
     var cats = st.site.categories || [];
@@ -788,7 +822,7 @@
       var titleInput = el("input", { type: "text", value: c.title, "aria-label": "Gallery name", onchange: function (e) { c.title = e.target.value.trim() || c.title; e.target.value = c.title; touchContent(); fillGallerySelects(); sendRender(); } });
       var item = el("div", { class: "gitem" + (c.hidden ? " hidden-cat" : ""), draggable: "true" }, [
         el("img", { src: coverSrc, alt: "" }),
-        el("div", null, [el("div", { class: "t" }, [titleInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + " · folder images/" + c.slug + (c.hidden ? " · hidden from home page" : "") })]),
+        el("div", null, [el("div", { class: "t" }, [titleInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + " · folder images/" + c.slug + (c.hidden ? " · hidden from home page" : "") }), seoEditor(c)]),
         el("div", { class: "ctl" }, [
           el("button", { type: "button", title: "Move up", text: "▲", onclick: function () { if (i > 0) { cats.splice(i - 1, 0, cats.splice(i, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } } }),
           el("button", { type: "button", title: "Move down", text: "▼", onclick: function () { if (i < cats.length - 1) { cats.splice(i + 1, 0, cats.splice(i, 1)[0]); touchContent(); renderGalleryList(); fillGallerySelects(); sendRender(); } } }),
@@ -823,7 +857,7 @@
       var nameInput = el("input", { type: "text", value: k.title, "aria-label": "Project name", onchange: function (e) { k.title = e.target.value.trim() || k.title; e.target.value = k.title; changed(); } });
       list.appendChild(el("div", { class: "gitem sub-item" + (k.hidden ? " hidden-cat" : "") }, [
         coverName ? el("img", { src: localUrl(k.slug, coverName, true), alt: "" }) : el("div", { class: "noimg" }),
-        el("div", null, [el("div", { class: "t" }, [nameInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + (k.hidden ? " · hidden" : n ? "" : " · shows on the site once it has photos") })]),
+        el("div", null, [el("div", { class: "t" }, [nameInput]), el("div", { class: "m", text: n + " photo" + (n === 1 ? "" : "s") + (k.hidden ? " · hidden" : n ? "" : " · shows on the site once it has photos") }), seoEditor(k)]),
         el("div", { class: "ctl" }, [
           el("button", { type: "button", title: "Move up", text: "▲", onclick: function () { if (j > 0) { kids.splice(j - 1, 0, kids.splice(j, 1)[0]); changed(); } } }),
           el("button", { type: "button", title: "Move down", text: "▼", onclick: function () { if (j < kids.length - 1) { kids.splice(j + 1, 0, kids.splice(j, 1)[0]); changed(); } } }),

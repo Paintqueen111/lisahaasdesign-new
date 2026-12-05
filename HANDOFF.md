@@ -187,3 +187,12 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 
 - Home slideshow is now 17 composite slides (2600×1000, 2.6:1) in `images/site/slideshow-2/`, built in the cloud by `ss2/compose.py` from Desktop › aslideshow: each slide = an overall/room shot + close-up detail(s) of the same project, or 2–3 related photos side by side (portrait/square photos grouped so they aren't cut to slivers). Old 3.2:1 strips stay in `images/site/slideshow/`; old list in `js/backup-slideshow-1/heroPhotos.json`.
 - `.show` band is `aspect-ratio: 2.6/1` (max 680px tall). `SITE.statementOnSlideshow` (editor: Settings › Home-page slideshow checkbox) puts the "I am…" statement + license over the bottom of the band with a dark gradient; on phones (≤760px) it drops below the band.
+
+## 16. Search engines / SEO (added 5 Dec 2026)
+- content.js: `siteUrl`, `seoPlace`, `areasServed`, `specialties`; each gallery/project has a `seo` line (Google description). Editor: Galleries tab › "Google description" fold-out under each gallery/project.
+- site.js: `setMeta()` sets per-page title + meta description + Open Graph; `photoAlt()` gives every photo alt text (caption if any, else gallery/project + business + area); slideshow alts come from file names; home page injects schema.org `HousePainter` JSON-LD (`#business-data`).
+- index.html: static Open Graph tags (absolute lisahaasdesign.com URLs, so they work after the domain switch).
+- admin.js: Publish rewrites `sitemap.xml` (all visible galleries/projects with photos + pages, base = siteUrl) and `robots.txt` (Disallow /admin.html) before uploading. admin.html already has noindex.
+- Publish now shows progress in the top bar, can't run twice, waits out GitHub secondary rate limits (80/min, 500/h), uploads images first, words next, deletions last.
+- After the domain switch: Google Search Console (verify, submit sitemap.xml), Google Business Profile website link.
+- Special Projects (slug paint-colors) visible blurb is still the old "paint colors" text — asked Lisa.

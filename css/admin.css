@@ -180,3 +180,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .selected-info select { padding: 4px 6px; border: 1px solid #e3d6b4; border-radius: 5px; background: #fff; font: inherit; font-size: 13px; }
 label.check { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; color: var(--ink); cursor: pointer; }
 label.check input { width: auto; margin: 0; }
+
+/* Google description fold-out under each gallery / project */
+.seo-edit { margin-top: 4px; font-size: 12px; }
+.seo-edit summary { cursor: pointer; color: var(--ink-3); list-style: none; }
+.seo-edit summary::-webkit-details-marker { display: none; }
+.seo-edit summary::before { content: "▸ "; }
+.seo-edit[open] summary::before { content: "▾ "; }
+.seo-edit summary:hover { color: var(--ink); }
+.seo-edit textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 12.5px; line-height: 1.4; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+.seo-edit .seo-count { color: var(--ink-3); }
