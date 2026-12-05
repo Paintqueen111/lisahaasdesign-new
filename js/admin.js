@@ -87,16 +87,19 @@
     if (st.dir || !st.gh.siteUrl) return p;
     return st.gh.siteUrl.replace(/\/?$/, "/") + p;
   }
-  function markDirty(path, entry) { st.dirty[path] = entry; updateStatus(); }
+  function markDirty(path, entry) { st.dirty[path] = entry; st.doneText = ""; updateStatus(); }
   function dirtyCount() { return Object.keys(st.dirty).length; }
   function updateStatus() {
     var n = dirtyCount(), s = $("status");
     var canSave = !!(st.dir || (st.gh.owner && st.gh.repo && st.token));
     if (!canSave) { s.textContent = n ? n + " unsaved — choose where to save in Settings" : "Preview only — choose where to save in Settings"; s.className = "status" + (n ? " dirty" : ""); }
+    else if (st.busyText) { s.textContent = st.busyText; s.className = "status dirty"; }
     else if (n) { s.textContent = n + (n === 1 ? " unsaved change" : " unsaved changes"); s.className = "status dirty"; }
-    else { s.textContent = "All saved"; s.className = "status ok"; }
+    else { s.textContent = st.doneText || "All saved"; s.className = "status ok"; }
     $("saveBtn").disabled = !(n && canSave) || st.busy;
     $("publishBtn").hidden = !(st.dir && st.gh.owner && st.gh.repo && st.token);
+    $("publishBtn").disabled = !!st.busy;
+    $("publishBtn").textContent = st.busyText && /^Publishing/.test(st.busyText) ? "Publishing…" : "Publish";
   }
   window.addEventListener("beforeunload", function (e) { if (dirtyCount()) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -314,9 +317,12 @@
         body: body ? JSON.stringify(body) : undefined
       });
       var limited = res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after")));
-      if (limited && tries < 3) {
-        var wait = parseInt(res.headers.get("retry-after") || "0", 10) || 30;
-        log("GitHub asked us to slow down; waiting " + wait + "s…"); await sleep(wait * 1000); tries++; continue;
+      if (!limited && res.status === 403) { try { if (/secondary rate limit|abuse|too many/i.test(await res.clone().text())) limited = true; } catch (e) {} }
+      if (limited && tries < 30) {
+        var wait = parseInt(res.headers.get("retry-after") || "0", 10) || 60;
+        log("GitHub asked us to pause (normal for big uploads). Waiting " + wait + " seconds, then carrying on…");
+        var was = st.busyText; st.busyText = "Publishing: pausing for GitHub, " + wait + "s…"; updateStatus();
+        await sleep(wait * 1000); st.busyText = was; updateStatus(); tries++; continue;
       }
       break;
     }
@@ -356,11 +362,11 @@
       var f = files[i];
       if (onProgress) onProgress(i + 1, files.length, f.path);
       if (f.del) { tree.push({ path: f.path, mode: "100644", type: "blob", sha: null }); continue; }
-      var blob;
+      var blob, t0 = Date.now();
       if (f.text !== undefined) blob = await gh("POST", "git/blobs", { content: f.text, encoding: "utf-8" });
       else { var bytes = f.bytes || await f.blob.arrayBuffer(); blob = await gh("POST", "git/blobs", { content: b64(bytes), encoding: "base64" }); }
       tree.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
-      if (files.length > 30) await sleep(350);   // stay well under GitHub's write limits
+      if (files.length > 30) { var spent = Date.now() - t0; if (spent < 950) await sleep(950 - spent); }   // at most ~60 uploads a minute (GitHub allows 80)
     }
     var newTree = await gh("POST", "git/trees", { base_tree: headCommit.tree.sha, tree: tree });
     var commit = await gh("POST", "git/commits", { message: message, tree: newTree.sha, parents: [head] });
@@ -377,8 +383,10 @@
   // Local folder -> GitHub: upload what differs, delete what is gone.
   async function publishFolder() {
     if (!st.dir) return;
+    if (st.busy) { toast("Publishing is already running. Its progress shows at the top of the editor."); return; }
     if (dirtyCount()) { toast("Save first, then publish.", true); return; }
-    st.busy = true; updateStatus(); $("publishLog").textContent = ""; showTab("settings");
+    st.busy = true; st.doneText = ""; st.busyText = "Publishing: reading the folder…"; updateStatus(); $("publishLog").textContent = ""; showTab("settings");
+    try { $("publishLog").hidden = false; $("publishLog").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
     try {
       log("Reading the folder…");
       var local = await fsWalk(st.dir, "", []);
@@ -399,18 +407,25 @@
       Object.keys(remote).forEach(function (p) {
         if (!keep[p] && !/^CNAME$/.test(p) && !/(^|\/)\./.test(p)) changes.push({ path: p, del: true });   // never delete hidden files (.nojekyll, .gitattributes…): the folder walk skips them
       });
-      if (!changes.length) { log("Nothing to publish: GitHub already matches the folder."); toast("Already published."); return; }
+      if (!changes.length) { log("Nothing to publish: GitHub already matches the folder."); toast("Already published: your new site is up to date."); st.doneText = "Published ✓"; return; }
+      // photos first, then pages / words / styles (so the site never points at a photo that isn't there yet), removals last
+      function rank(ch) { return ch.del ? 2 : /^images\//.test(ch.path) ? 0 : 1; }
+      changes.sort(function (a, b) { return rank(a) - rank(b); });
       var ups = changes.filter(function (c) { return !c.del; }).length, dels = changes.length - ups;
       log(ups + " files to upload, " + dels + " to remove." + (ups > 300 ? " That is a lot for the web editor: expect it to take a while (about 1 file a second). For very large batches GitHub Desktop is faster." : ""));
       var CHUNK = 120;
       for (var c = 0; c < changes.length; c += CHUNK) {
         var part = changes.slice(c, c + CHUNK);
-        await ghCommit(part, "Publish from site editor (" + part.length + " files)", function (n, total, p) { if (n % 10 === 0 || n === total) log("  " + (c + n) + " / " + changes.length + "  " + p); });
+        await ghCommit(part, "Publish from site editor (" + part.length + " files)", function (n, total, p) {
+          if (!/pausing/.test(st.busyText || "")) { st.busyText = "Publishing " + (c + n) + " of " + changes.length + "…"; updateStatus(); }
+          if (n % 10 === 0 || n === total) log("  " + (c + n) + " / " + changes.length + "  " + p);
+        });
       }
       log("Published. GitHub Pages usually shows the change within a minute or two.");
-      toast("Published to GitHub.");
-    } catch (e) { log("Error: " + e.message); toast("Publish failed: " + e.message, true); }
-    finally { st.busy = false; updateStatus(); }
+      toast("Published! Your new site updates within a minute or two.");
+      st.doneText = "Published ✓";
+    } catch (e) { log("Error: " + e.message); toast("Publish stopped: " + e.message + " Press Publish again to carry on from where it stopped.", true); st.doneText = ""; }
+    finally { st.busy = false; st.busyText = ""; updateStatus(); }
   }
 
   /* ---------------- saving ---------------- */

@@ -135,7 +135,11 @@ p { margin: 0 0 1em; }
 /* 4 across, then 2 across: with 20 galleries every row stays full (3 across left a gap) */
 @media (max-width: 1050px) { .wall { gap: 14px; } }
 @media (max-width: 760px)  { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-@media (max-width: 400px)  { .wall { grid-template-columns: 1fr; } }
+@media (max-width: 480px)  {   /* phones: still two across, with smaller titles */
+  .wall { gap: 8px; }
+  .tile::after { inset: 5px; }
+  .tile-title { padding: 30px 10px 9px; font-size: 16.5px; line-height: 1.12; }
+}
 
 .tile {
   position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
@@ -395,7 +399,7 @@ body.home .site-nav { justify-content: center; }
 .show-wrap.has-text .show-logo { top: calc(clamp(80px, 12.5vw, 185px) / 2 + 4px); }   /* top-left corner, just under the menu */
 .statement-wrap.on-show { position: relative; z-index: 3; margin-top: calc(-1 * min(1.6vw, 26px)); padding: 0 var(--gutter); }   /* just under the photos' soft bottom edge */
 .statement-wrap.on-show .statement {
-  max-width: 1240px; font-size: clamp(21px, 2.45vw, 37px); font-weight: 600; line-height: 1.42; color: #faf1df; margin-bottom: 12px;
+  max-width: 1180px; font-size: clamp(18px, 1.95vw, 29px); font-weight: 600; line-height: 1.45; color: #faf1df; margin-bottom: 12px;
   text-shadow: 0 1px 2px rgba(26, 10, 22, 1), 0 0 10px rgba(26, 10, 22, 0.9), 0 2px 22px rgba(26, 10, 22, 0.9);   /* page colour, so no dark halo on the plain background */
 }
 .statement-wrap.on-show .statement-note { margin-top: 26px; font-size: clamp(18px, 1.5vw, 22px); text-shadow: 0 1px 2px rgba(26, 10, 22, 0.95); }
