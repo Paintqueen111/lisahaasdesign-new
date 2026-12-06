@@ -232,7 +232,7 @@ window.SITE = {
     {
       "slug": "paint-colors",
       "title": "Special Projects",
-      "blurb": "While this is not quite as exciting as faux finishes, color on your walls can change your entire room. We spend many hours color consulting for painting, gathering all the surrounding information to make the perfect outcome. I am working on going back to take pictures of some fabulous finished areas and to add new ones. Bear with me.",
+      "blurb": "I have done so many interesting and wonderful projects and will keep adding more. Take a look at anything that interests you!",
       "seo": "Special projects by Lisa Haas Design & Paint: the Golden State Theatre restoration, the Fox Theater mural, Hog's Breath Inn, Cypress Inn, an 1800s safe and more.",
       "children": [
         {
