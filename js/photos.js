@@ -960,7 +960,6 @@ window.PHOTOS = {
     "p1080230.jpg",
     "scan0002.jpg",
     "dsc-9148.jpg",
-    "della-morgan-grey-017.jpg",
     "deckers-more-140.jpg",
     "deckers-more-139.jpg",
     "fxcd0095.jpg",
