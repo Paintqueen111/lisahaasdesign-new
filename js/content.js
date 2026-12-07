@@ -46,7 +46,7 @@ window.SITE = {
     "Interior and exterior painting",
     "Historic restoration painting"
   ],
-  "intro": "I am a diversely skilled Artist and Painting Contractor, plus the chief instigator of a wonderful team of artists and painters. We offer decorative and regular painting services, color and design consulting, and much more, with 25-plus years of experience behind every project. Just want your house painted? Don't be intimidated — my team does incredible straight paint!",
+  "intro": "I am a diversely skilled Artist and Painting Contractor and the chief instigator of a wonderful team of artists and painters. We offer decorative and regular painting services, color and design consulting, and much more, with 25-plus years of experience behind every project.",
   "introNote": "Licensed, bonded and insured.",
   "galleriesNote": "Everything below was created, designed, painted or otherwise achieved by Lisa and her associates. Click any gallery to see finishes, projects and art we have produced to give you INSPIRATION for your home, space or project.",
   "heroPhotos": [

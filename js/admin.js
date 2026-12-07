@@ -408,6 +408,7 @@
     if (!st.dir) return;
     if (st.busy) { toast("Publishing is already running. Its progress shows at the top of the editor."); return; }
     if (dirtyCount()) { toast("Save first, then publish.", true); return; }
+    if (!(await ensureFolderPermission())) return;
     st.busy = true; st.doneText = ""; st.busyText = "Publishing: reading the folder…"; updateStatus(); $("publishLog").textContent = ""; showTab("settings");
     try { $("publishLog").hidden = false; $("publishLog").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
     try {
@@ -453,8 +454,22 @@
   }
 
   /* ---------------- saving ---------------- */
+  // Chrome can quietly take back the editor's permission to the folder after a while.
+  // Ask again — this runs straight from the Save / Publish click, which Chrome requires.
+  async function ensureFolderPermission() {
+    if (!st.dir || !st.dir.queryPermission) return true;
+    var o = { mode: "readwrite" };
+    try { if (await st.dir.queryPermission(o) === "granted") return true; } catch (e) {}
+    try { if (await st.dir.requestPermission(o) === "granted") return true; } catch (e) {}
+    toast("The editor needs permission to use your " + st.dir.name + " folder. Click the button again and choose “Allow”. Your changes are still here.", true);
+    return false;
+  }
+  function permissionHint(e) {
+    return /not allowed|NotAllowed|permission/i.test((e && (e.name + " " + e.message)) || "") ? " Click it again and choose “Allow” when Chrome asks. Your changes are still here." : "";
+  }
   async function save() {
     if (!dirtyCount() || st.busy) return;
+    if (st.dir && !(await ensureFolderPermission())) return;
     st.busy = true; updateStatus();
     var paths = Object.keys(st.dirty);
     try {
@@ -478,7 +493,7 @@
       toast(st.dir ? "Saved to the site folder." : "Saved and published. Live in about a minute.");
       sendRender();
       renderAllPanels();
-    } catch (e) { toast("Save failed: " + e.message, true); }
+    } catch (e) { toast("Save didn't go through: " + e.message + permissionHint(e), true); }
     finally { st.busy = false; updateStatus(); }
   }
 

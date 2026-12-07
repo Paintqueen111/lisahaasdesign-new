@@ -399,15 +399,19 @@ body.home .site-nav { justify-content: center; }
 .show-wrap.has-text .show-logo { top: calc(clamp(80px, 12.5vw, 185px) / 2 + 4px); }   /* top-left corner, just under the menu */
 .statement-wrap.on-show { position: relative; z-index: 3; margin-top: calc(-1 * min(1.6vw, 26px)); padding: 0 var(--gutter); }   /* just under the photos' soft bottom edge */
 .statement-wrap.on-show .statement {
-  max-width: 1180px; font-size: clamp(18px, 1.95vw, 29px); font-weight: 600; line-height: 1.45; color: #faf1df; margin-bottom: 12px;
+  max-width: 1300px; font-size: clamp(17px, 1.68vw, 24.5px); font-weight: 600; line-height: 1.45; color: #faf1df; margin-bottom: 8px;
+  text-wrap: balance;   /* sized so the statement sits on two even lines on computer screens */
   text-shadow: 0 1px 2px rgba(26, 10, 22, 1), 0 0 10px rgba(26, 10, 22, 0.9), 0 2px 22px rgba(26, 10, 22, 0.9);   /* page colour, so no dark halo on the plain background */
 }
-.statement-wrap.on-show .statement-note { margin-top: 26px; font-size: clamp(18px, 1.5vw, 22px); text-shadow: 0 1px 2px rgba(26, 10, 22, 0.95); }
+.statement-wrap.on-show .statement-note { margin-top: 10px; font-size: clamp(18px, 1.5vw, 22px); text-shadow: 0 1px 2px rgba(26, 10, 22, 0.95); }
+.show-wrap.has-text + .wrap > .wall-intro:first-child { padding-top: 24px; }   /* Galleries sits close under the licence line */
 @media (max-width: 760px) {
   .show-wrap .show { width: 100%; }
   .show-wrap.has-text .show::after { display: none; }
   .show-wrap.has-text .show-logo { top: calc(min(22vw, 110px) / 2 + 4px); }   /* top-left corner; the statement sits below it here */
-  .statement-wrap.on-show { position: static; margin-top: 0; padding: 18px var(--gutter) 6px; }
+  .statement-wrap.on-show { position: static; margin-top: 0; padding: 14px var(--gutter) 0; }
+  .statement-wrap.on-show .statement-note { margin-top: 8px; }
+  .show-wrap.has-text + .wrap > .wall-intro:first-child { padding-top: 22px; }
 }
 @media (max-width: 600px) {
   .show-logo { height: 22vw; max-height: 110px; left: 8px; }
