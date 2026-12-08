@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lisa Haas Design &amp; Paint</title>
+<script>
+  // Addresses from the old iWeb site (still in Google, bookmarks, Houzz, old articles)
+  // are sent to the matching page on the new site. Anything else goes to the home page.
+  (function () {
+    var p = "";
+    try { p = decodeURIComponent(location.pathname + location.search).toLowerCase(); } catch (e) { p = (location.pathname + location.search).toLowerCase(); }
+    var map = [
+      ["decorative_hand_paint", "gallery.html?c=hand-painting"],
+      ["murals,_realism", "gallery.html?c=murals"],
+      ["cabinets", "gallery.html?c=cabinets"],
+      ["camouflage", "gallery.html?c=camouflage"],
+      ["textures_and_finishes", "gallery.html?c=textures"],
+      ["stencils", "gallery.html?c=stencils"],
+      ["ceilings_and_beams", "gallery.html?c=ceilings"],
+      ["fireplaces_and_ovenhoods", "gallery.html?c=fireplaces"],
+      ["signage_and_typography", "gallery.html?c=signage"],
+      ["fine_art", "gallery.html?c=fine-art"],
+      ["glazing", "gallery.html?c=glazing"],
+      ["distressed_wood", "gallery.html?c=distressed-wood"],
+      ["doors", "gallery.html?c=doors"],
+      ["furniture", "gallery.html?c=furniture"],
+      ["metallic", "gallery.html?c=metallic"],
+      ["plaster", "gallery.html?c=plaster"],
+      ["interior", "gallery.html?c=interior"],
+      ["exterior_transformations", "gallery.html?c=exterior"],
+      ["creative_art_graphics", "gallery.html?c=graphics"],
+      ["just_paint_colors", "gallery.html?c=paint-colors"],
+      ["usual_team", "gallery.html?c=team"],
+      ["press", "press.html"],
+      ["review", "reviews.html"],
+      ["contact", "contact.html"],
+      ["rates", "services.html"],
+      ["services", "services.html"]
+    ];
+    var to = "/";
+    for (var i = 0; i < map.length; i++) { if (p.indexOf(map[i][0]) !== -1) { to = "/" + map[i][1]; break; } }
+    location.replace(to);
+  })();
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a0a16; color: #f3e9d6; font-family: Georgia, "Times New Roman", serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { font-weight: normal; font-style: italic; font-size: 30px; margin: 0 0 12px; }
+  p { font-size: 18px; margin: 0; }
+  a { color: #d9b56a; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lisa Haas Design &amp; Paint has a new website</h1>
+  <p>Taking you there now… If nothing happens, <a href="/">go to the home page</a>.</p>
+</main>
+</body>
+</html>
