@@ -37,4 +37,6 @@ window.CAPTIONS = {
   "team/cimg1110.jpg": "Old crew",
   "team/dsc-1666.jpg": "Lisa",
   "graphics/fullsizerender-copy.jpg": "Gypsy caravan",
+  "hand-painting/img-6344.jpg": "Iris mural",
+  "hand-painting/img-0089.jpg": "Faux curtains",
 };

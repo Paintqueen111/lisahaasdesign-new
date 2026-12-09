@@ -277,6 +277,24 @@ body.no-scroll { overflow: hidden; }
 .contact-lines a { font-family: var(--serif); font-size: 24px; color: var(--cream); }
 .contact-lines a:hover { color: var(--sage-light); }
 .contact-note { color: var(--cream-dim); }
+.contact-areas { margin: 18px 0; padding: 14px 18px 4px; border: 1px solid var(--gold-faint); border-radius: 3px; background: rgba(200, 155, 74, 0.06); }
+.contact-areas .ca-title { font-family: var(--serif); font-size: 21px; color: var(--cream); margin-bottom: 4px; }
+.contact-areas p { color: var(--cream); }
+/* photo of Lisa: beside the contact details on a computer, between them on a phone */
+.contact-grid { margin-top: 14px; }
+.contact-grid > .lead { margin: 0; grid-column: 1 / -1; }
+.contact-grid.has-photo { grid-template-areas: "lead photo" "lines photo" "note photo"; grid-template-rows: auto auto 1fr; row-gap: 26px; }
+.contact-grid.has-photo > .lead { grid-area: lead; }
+.contact-grid.has-photo .contact-lines { grid-area: lines; }
+.contact-grid.has-photo .contact-note { grid-area: note; }
+.contact-photo { grid-area: photo; margin: 7px 0 0; justify-self: center; width: 100%; max-width: 300px; }   /* top lines up with "Lisa Haas" */
+.contact-photo img { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 14px 40px rgba(18, 7, 16, 0.6); outline: 1px solid var(--gold-faint); outline-offset: 7px; }
+.contact-photo figcaption { display: block !important; margin: 16px -60px 0; text-wrap: balance; text-align: center; font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--cream-dim); }
+@media (max-width: 760px) {
+  .contact-grid.has-photo { grid-template-areas: "lead" "lines" "photo" "note"; grid-template-rows: auto; }
+  .contact-photo { max-width: 280px; width: calc(100% - 16px); margin: 8px auto 4px; }
+  .contact-photo figcaption { margin: 14px -20px 0; }
+}
 
 /* ---------- Footer ---------- */
 .site-footer {

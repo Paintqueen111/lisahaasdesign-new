@@ -598,10 +598,15 @@
       var a = href ? h("a", { href: href, text: text }) : h("b", { text: text });
       return h("div", null, [h("span", { text: label }), editable(a, path, { single: true })]);
     }
+    var lead = h("p", { class: "lead" }, [editable(h("span", { text: S.owner }), "owner", { single: true }), ", ", editable(h("span", { text: S.area }), "area", { single: true })]);
     var page = h("div", { class: "wrap page" }, [
       h("h1", { text: "Contact us" }),
-      h("p", { class: "lead" }, [editable(h("span", { text: S.owner }), "owner", { single: true }), ", ", editable(h("span", { text: S.area }), "area", { single: true })]),
-      h("div", { class: "contact-grid" }, [
+      h("div", { class: "contact-grid" + (S.contactPhoto ? " has-photo" : "") }, [
+        lead,
+        S.contactPhoto ? h("figure", { class: "contact-photo" }, [
+          h("img", { src: u(S.contactPhoto), alt: (S.contactPhotoCaption || (S.owner || "Lisa Haas") + " at work") + " – " + S.name, loading: "lazy", decoding: "async" }),
+          (S.contactPhotoCaption || EDIT) ? editable(h("figcaption", { text: S.contactPhotoCaption || "" }), "contactPhotoCaption", { single: true, placeholder: "Click to add a caption" }) : null
+        ]) : null,
         h("div", { class: "contact-lines" }, [
           (S.phoneCell || EDIT) ? line("Cell", S.phoneCell || "", "tel:" + (S.phoneCell || "").replace(/\D/g, ""), "phoneCell") : null,
           (S.phoneHome || EDIT) ? line("Home", S.phoneHome || "", "tel:" + (S.phoneHome || "").replace(/\D/g, ""), "phoneHome") : null,
@@ -611,6 +616,10 @@
         h("div", { class: "contact-note" }, [
           editable(h("p", { text: S.contactNote || "" }), "contactNote"),
           h("p", { text: "Licensed, bonded and insured. " + (S.license || "") }),
+          (S.areasNote || EDIT) ? h("div", { class: "contact-areas" }, [
+            h("div", { class: "ca-title", text: "Areas served" }),
+            editable(h("p", { text: S.areasNote || "" }), "areasNote", { placeholder: "Click to add the areas you serve" })
+          ]) : null,
           S.links && S.links.houzz ? h("p", null, [h("a", { href: S.links.houzz, target: "_blank", rel: "noopener", text: "Read our reviews on Houzz" })]) : null
         ])
       ])

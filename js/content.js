@@ -28,6 +28,7 @@ window.SITE = {
     "Pacific Grove",
     "Carmel Valley",
     "Seaside",
+    "San Francisco Bay Area",
     "Salinas",
     "Big Sur"
   ],
@@ -348,6 +349,9 @@ window.SITE = {
     ]
   },
   "contactNote": "As you can tell from my extensive portfolio, I have been doing this for many years. I am happy to say that the team of subcontractors and artists I work with have developed an articulate sense for my vision over the years, and I love working with them. True professionals all around. Availability varies.",
+  "contactPhoto": "images/site/lisa-otter-mural.jpg",
+  "contactPhotoCaption": "Lisa at work (freezing) on a Sea Otter Mural",
+  "areasNote": "Monterey, Bay Area, Carmel, Pebble Beach, Salinas, and around the world!",
   "reviews": {
     "heading": "Reviews",
     "intro": "What our clients say, gathered from Houzz and Google.",
