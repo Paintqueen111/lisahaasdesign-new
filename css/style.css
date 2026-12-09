@@ -157,6 +157,9 @@ p { margin: 0 0 1em; }
   transition: color 0.3s ease;
 }
 .tile-count { display: block; font-family: var(--sans); font-size: 13px; color: var(--cream-dim); margin-top: 3px; }
+/* Special Projects tile on the home page: a larger title to draw the eye */
+.wall:not(.sub-wall) .tile[data-slug="paint-colors"] .tile-title { font-size: clamp(30px, 3.27vw, 43px); line-height: 1.05; word-spacing: 100vw; }   /* each word on its own line */
+@media (max-width: 480px) { .wall:not(.sub-wall) .tile[data-slug="paint-colors"] .tile-title { font-size: 26.5px; } }
 .tile:hover img, .tile:focus-visible img { transform: scale(1.045); }
 .tile:hover .tile-title { color: var(--sage-light); }
 .tile:hover::after { border-color: var(--gold); }
