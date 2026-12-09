@@ -611,6 +611,29 @@ window.SITE = {
         "photo": "images/press/fox-theater-mural.jpg"
       },
       {
+        "outlet": "Coastal Grower",
+        "headline": "A Home of Visual Treats",
+        "date": "Summer 2023",
+        "author": "Diane Gsell, photography by Patrick Tregenza",
+        "summary": "A Home Showcase feature on a light-filled Monterra Ranch home, with a mention of the custom hand-painted finishes Lisa created for its rooms.",
+        "url": "",
+        "photo": "images/press/coastal-grower-summer-2023-cover.jpg",
+        "scans": [
+          "images/press/coastal-grower-summer-2023-page-1.jpg",
+          "images/press/coastal-grower-summer-2023-page-2.jpg",
+          "images/press/coastal-grower-summer-2023-page-3.jpg",
+          "images/press/coastal-grower-summer-2023-page-4.jpg",
+          "images/press/coastal-grower-summer-2023-page-5.jpg",
+          "images/press/coastal-grower-summer-2023-page-6.jpg",
+          "images/press/coastal-grower-summer-2023-page-7.jpg",
+          "images/press/coastal-grower-summer-2023-page-8.jpg",
+          "images/press/coastal-grower-summer-2023-page-9.jpg",
+          "images/press/coastal-grower-summer-2023-page-10.jpg",
+          "images/press/coastal-grower-summer-2023-page-11.jpg",
+          "images/press/coastal-grower-summer-2023-page-12.jpg"
+        ]
+      },
+      {
         "outlet": "Edible Monterey Bay",
         "headline": "Seaside Rising",
         "date": "Spring 2020",

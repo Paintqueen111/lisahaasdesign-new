@@ -814,7 +814,7 @@
       var fig = null;
       if (photoRef) {
         var pic = pressImg(photoRef, "", it.photo ? "Our work: " + (it.headline || it.outlet || "") : "First page of the article");
-        fig = h("figure", { class: "pr-photo" + (it.photo ? "" : " is-scan") }, [
+        fig = h("figure", { class: "pr-photo" + (it.photo ? (/cover/i.test(it.photo) ? " is-cover" : "") : " is-scan") }, [
           !it.photo && pages.length ? h("button", { type: "button", "aria-label": "See the pages", onclick: function () { openPages(it, 0); } }, [pic]) : pic
         ]);
       } else if (EDIT) fig = h("figure", { class: "pr-photo pr-empty" }, [h("span", { text: "Add a photo in Settings › Press page" })]);

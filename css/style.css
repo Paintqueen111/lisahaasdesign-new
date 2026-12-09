@@ -393,7 +393,7 @@ body.home .site-nav { justify-content: center; }
 .pr-photo { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: var(--plum-2); }
 .pr-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pr-photo button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.pr-photo.is-scan img { object-position: top center; }
+.pr-photo.is-scan img, .pr-photo.is-cover img { object-position: top center; }   /* magazine covers: keep the masthead in view */
 .pr-empty { display: grid; place-items: center; border: 1px dashed rgba(239, 228, 207, 0.2); background: none; color: var(--cream-faint); font-size: 14px; text-align: center; padding: 12px; }
 .pr-hidden { opacity: 0.45; }
 .pr-flag { margin-top: 10px; font-size: 13px; color: var(--gold); }
