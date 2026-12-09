@@ -643,6 +643,26 @@ window.SITE = {
         "photo": "murals/whale-reef.jpg"
       },
       {
+        "outlet": "Coastal Grower",
+        "headline": "Home Showcase: Bryan Jaeger",
+        "date": "Summer 2016",
+        "author": "Melody Young, photography by Patrick Tregenza",
+        "summary": "A tour of general contractor Bryan Jaeger’s ranch home, crediting Lisa with the new doors she painted and distressed to look old, and details on the custom cabinetry.",
+        "url": "",
+        "photo": "images/press/coastal-grower-summer-2016-page-4.jpg",
+        "scans": [
+          "images/press/coastal-grower-summer-2016-page-1.jpg",
+          "images/press/coastal-grower-summer-2016-page-2.jpg",
+          "images/press/coastal-grower-summer-2016-page-3.jpg",
+          "images/press/coastal-grower-summer-2016-page-4.jpg",
+          "images/press/coastal-grower-summer-2016-page-5.jpg",
+          "images/press/coastal-grower-summer-2016-page-6.jpg",
+          "images/press/coastal-grower-summer-2016-page-7.jpg",
+          "images/press/coastal-grower-summer-2016-page-8.jpg",
+          "images/press/coastal-grower-summer-2016-page-9.jpg"
+        ]
+      },
+      {
         "outlet": "Monterey County Weekly",
         "headline": "The Lisa Haas Design and Paint team beautifies homes with exuberance",
         "date": "April 28, 2016",
