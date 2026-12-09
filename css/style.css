@@ -186,6 +186,25 @@ p { margin: 0 0 1em; }
 .masonry img { display: block; width: 100%; height: auto; min-height: 60px; transition: filter 0.3s ease, transform 0.5s ease; }
 .masonry button:hover img { filter: brightness(1.08); transform: scale(1.02); }
 .masonry figcaption { font-size: 14px; color: var(--cream-dim); padding: 6px 2px 0; }
+/* phones: three small squares per row, in the order Lisa arranged them; tap one to see it whole */
+.masonry.tight { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.masonry.tight button { aspect-ratio: 1 / 1; border-radius: 0; }
+.masonry.tight img { height: 100%; min-height: 0; object-fit: cover; }
+.masonry.tight figcaption { display: none; }
+.masonry.tight button:hover img { transform: none; }
+
+/* "back to the top" button on long galleries */
+.to-top {
+  position: fixed; right: 16px; bottom: 18px; z-index: 40; width: 46px; height: 46px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  background: rgba(36, 16, 31, 0.92); border: 1px solid var(--gold-faint); color: var(--cream);
+  box-shadow: 0 4px 16px rgba(18, 7, 16, 0.55);
+  opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.to-top.show { opacity: 1; pointer-events: auto; transform: none; }
+.to-top:hover { border-color: var(--gold); }
+.to-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
 
 .gallery-foot {
   display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;

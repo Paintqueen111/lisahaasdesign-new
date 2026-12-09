@@ -445,13 +445,19 @@
       wrap.appendChild(grid);
       // Lay photos out left to right, row by row, so the first photos are the
       // top row: photo 1 in column 1, photo 2 in column 2, and so on.
-      var colCount = 0;
+      // On phones they become a compact grid of small squares, 3 per row (tap one to see it whole),
+      // so a big gallery isn't an endless scroll.
+      var colCount = "";
       function layout() {
         var w = grid.clientWidth || window.innerWidth;
-        var n = Math.max(1, Math.min(4, Math.floor((w + 14) / 254)));
-        if (n === colCount) return;
-        colCount = n;
+        var tight = !EDIT && w < 560;
+        var n = tight ? 3 : Math.max(1, Math.min(4, Math.floor((w + 14) / 254)));
+        var key = (tight ? "t" : "m") + n;
+        if (key === colCount) return;
+        colCount = key;
         grid.innerHTML = "";
+        grid.classList.toggle("tight", tight);
+        if (tight) { figs.forEach(function (f) { grid.appendChild(f); }); return; }
         var cols = [];
         for (var c = 0; c < n; c++) { cols.push(h("div", { class: "col" })); grid.appendChild(cols[c]); }
         figs.forEach(function (f, i) { cols[i % n].appendChild(f); });
@@ -459,6 +465,15 @@
       layout();
       var rt;
       window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
+    }
+
+    if (!EDIT && photos.length > 12) {
+      var topBtn = h("button", { class: "to-top", type: "button", "aria-label": "Back to the top", title: "Back to the top",
+        html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>',
+        onclick: function () { var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); } });
+      document.body.appendChild(topBtn);
+      var onScroll = function () { topBtn.classList.toggle("show", window.scrollY > window.innerHeight * 1.2); };
+      window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
     }
 
     var vis = parent ? childrenOf(parent) : visibleCategories();

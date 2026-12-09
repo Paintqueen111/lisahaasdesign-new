@@ -196,3 +196,8 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 - Publish now shows progress in the top bar, can't run twice, waits out GitHub secondary rate limits (80/min, 500/h), uploads images first, words next, deletions last.
 - After the domain switch: Google Search Console (verify, submit sitemap.xml), Google Business Profile website link.
 - Special Projects (slug paint-colors) visible blurb is still the old "paint colors" text — asked Lisa.
+
+## 17. Phones (added 9 Dec 2026)
+- Gallery pages: below 560px wide (public site only) the masonry becomes `.masonry.tight`, a 3-across square grid in Lisa's order, captions hidden (shown in the lightbox). Murals went from ~80 phone screens to ~9.
+- `.to-top` floating button on galleries with more than 12 photos.
+- `404.html` redirects old iWeb addresses (/Lisa_Haas_Design_and_paint/…, /Press_page/…) to the matching new page, else home.
