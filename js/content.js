@@ -536,7 +536,7 @@ window.SITE = {
         "author": "Michael Chatfield",
         "summary": "Lisa is interviewed for this story on the Golden State Theatre’s 100th anniversary, talking about restoring the theatre’s original paintwork and recreating the lobby ceiling panels on canvas.",
         "url": "https://carmelmagazine.com/26wi/a-century-in-the-spotlight",
-        "photo": "images/press/golden-state-ceiling-canvases.jpg"
+        "photo": "images/press/screenshot-2026-12-08-at-11-40-28-pm.jpg"
       },
       {
         "outlet": "Monterey County Weekly",
