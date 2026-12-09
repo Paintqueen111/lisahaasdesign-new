@@ -343,9 +343,9 @@ window.SITE = {
       }
     ],
     "terms": [
-      "Cost of materials is added to the bill.",
-      "Samples are billed at the rates above. If I have colors on hand there is no charge for materials; labor rates apply.",
-      "All verbal or written contracts are billed upon completion or every two weeks, whichever comes first. Payment is due upon receipt."
+      "Cost of materials are the responsibility of the client and added to the bill with no up charge!",
+      "Samples are billed at the rates above. If I have colors on hand there is no charge for materials;  But labor rates apply.",
+      "All verbal or written contracts are billed upon completion or every two weeks, whichever comes first. Payment is due immediately upon receipt as you may realize, I have charged materials  to several accounts and paint stores and am responsible to pay l them and labor in a timely manner ! I  have  trusted you to compensate for my obligations as a professional in working with me. If payment is not received within 7 days a 10%  late fee will be applied ! Thanks for understanding the cost and commitments of running a business:)I am also obligated as a contractor to file a mechanics lien  for late payments. Please be communicative with negotiating terms if you need anything other than stated."
     ]
   },
   "contactNote": "As you can tell from my extensive portfolio, I have been doing this for many years. I am happy to say that the team of subcontractors and artists I work with have developed an articulate sense for my vision over the years, and I love working with them. True professionals all around. Availability varies.",
