@@ -83,6 +83,29 @@
     metaTag("property", "og:image", image ? absUrl(image) : "");
     metaTag("name", "twitter:card", image ? "summary_large_image" : "summary");
   }
+  // The one address Google should use for this page, written exactly as the sitemap lists it.
+  // (Without it Google sees /, /index.html and each gallery.html?c=… as possible duplicates.)
+  function canonicalUrl() {
+    var base = S.siteUrl || "https://lisahaasdesign.com/";
+    var main = document.getElementById("main");
+    var kind = (main && main.getAttribute("data-page")) || pageName().replace(/\.html$/, "");
+    if (kind === "index" || kind === "home") return base;
+    if (kind === "gallery") {
+      var slug = param("c");
+      var known = slug && categories().some(function (c) { return c.slug === slug; });
+      return base + "gallery.html" + (known ? "?c=" + encodeURIComponent(slug) : "");
+    }
+    if (kind === "custom") return base + pageName();
+    return base + kind + ".html";
+  }
+  function setCanonical() {
+    if (EDIT) return;
+    var url = canonicalUrl();
+    var link = document.head.querySelector('link[rel="canonical"]');
+    if (!link) { link = document.createElement("link"); link.rel = "canonical"; document.head.appendChild(link); }
+    link.href = url;
+    metaTag("property", "og:url", url);
+  }
   // "Hand-painted mural – Murals, Realism & Art" or "Cabinets – Lisa Haas Design & Paint, Monterey Peninsula"
   function photoAlt(title, caption) { return caption ? caption + " – " + title : title + " – " + S.name + ", " + areaName(); }
   function nameFromFile(path) {
@@ -427,6 +450,7 @@
     if (!photos.length && kids.length) {
       // nothing more to show
     } else if (!photos.length) {
+      if (!EDIT) metaTag("name", "robots", "noindex"); // an empty gallery shouldn't show up in Google
       wrap.appendChild(h("div", { class: "empty", html:
         "<p>No photos in this gallery yet.</p><p>" + (EDIT ? "Use the Photos panel on the right to add some." : "Drop photos into the folder <code>images/" + esc(slug) + "/</code>, then save in the editor or double-click <code>Update photo lists.command</code>.") + "</p>" }));
     } else {
@@ -920,6 +944,7 @@
       /* any other page: its HTML is written directly in the file */
     }
     if (foot) { foot.innerHTML = ""; renderFooter(foot); }
+    setCanonical();
     if (EDIT) {
       document.querySelectorAll("[data-edit]").forEach(function (el) { el.setAttribute("data-ce", el.contentEditable); });
       var style = document.getElementById("edit-select-style");

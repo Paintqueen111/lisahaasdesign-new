@@ -113,121 +113,122 @@ window.SITE = {
       "title": "Decorative Hand Painting",
       "cover": "img-6344.jpg",
       "seo": "Decorative hand painting by Lisa Haas Design & Paint: ornament, trompe l'oeil and custom painted details for homes and businesses in Monterey and Carmel.",
-      "blurb": "Decorative painting , ornamental painting, scenic painting, scrollwork"
+      "blurb": "Decorative painting, ornamental painting, scenic painting, specialty painting of all kinds for accent walls and wow spaces!"
     },
     {
       "slug": "murals",
       "title": "Murals, Realism & Art",
       "cover": "whale-reef.jpg",
       "seo": "Hand-painted murals, realism and art by Lisa Haas and team, from the giant fox on Salinas' Fox Theater to homes and businesses across the Monterey Peninsula.",
-      "blurb": "Murals, artwork, trompe-l'œil, specialty painting, faux finishing"
+      "blurb": "We get wonderful requests for Murals, artwork, trompe-l'œil, and specialty painting on accent walls and buildings! The best part of the job!"
     },
     {
       "slug": "cabinets",
       "title": "Cabinets",
       "cover": "img-4054.jpg",
       "seo": "Painted and refinished cabinets, from kitchens and baths to built-ins, with custom colors, glazes and finishes. Lisa Haas Design & Paint, Monterey and Carmel, CA.",
-      "blurb": "Decorative cabinets, Custom  cabinet painting, faux finished cabinets, stains,painted cabinets"
+      "blurb": "Decorative cabinets, We love Custom cabinet painting! Custom cabinets can make a difference in a room! Whether faux finished cabinets, stained, or painted cabinets, our finishes are fabulous!"
     },
     {
       "slug": "camouflage",
       "title": "Camouflage",
       "cover": "img-3398.jpg",
       "seo": "Camouflage painting by Lisa Haas Design & Paint, decorative painters on the Monterey Peninsula. See examples from homes and businesses around Monterey and Carmel.",
-      "blurb": "Painted plugs and switchplates, Faux wood grain, faux marble, faux tile, Painted boulders"
+      "blurb": "Painted plugs and switchplates, faux wood grain, faux marble, faux tile, faux boulders are a specialty of mine. If you want something to disappear or blend in I am your gal!"
     },
     {
       "slug": "fine-art",
       "title": "Finer Art",
       "cover": "img-4671.jpg",
       "seo": "Fine art by Lisa Haas: paintings and commissioned artwork from a Monterey Peninsula muralist and decorative painter.",
-      "blurb": "Custom canvas paintings, fine art"
+      "blurb": "Custom paintings, fine art commissions, on walls, wood or canvas is another area I love. You dream it and I will paint it on anything!"
     },
     {
       "slug": "textures",
       "title": "Textures & Finishes",
       "seo": "Faux finishes and wall textures by Lisa Haas Design & Paint: layered, aged and textured looks for walls and ceilings in Monterey, Carmel and Pebble Beach.",
-      "blurb": "Decorative painting, faux finishes,"
+      "blurb": "The diversity of finishes we can produce on any surface for any project!"
     },
     {
       "slug": "stencils",
       "title": "Stencils",
-      "blurb": "Stencils are either designed, hand drawn and cut by us, or you can choose from our available library. Custom stencils, Hand cut stencils",
+      "blurb": "Stencils are either designed, hand drawn and cut by us, or you can choose from our available library, or find something online for us to apply! Stencils are a great way to add accents to any area! We make Custom and hand cut stencils for many projects!",
       "seo": "Custom stencils designed, hand drawn and cut by Lisa Haas Design & Paint, or chosen from our library, for walls, ceilings and doors on the Monterey Peninsula."
     },
     {
       "slug": "ceilings",
       "title": "Ceilings & Beams",
       "cover": "img-7632-2.jpg",
-      "seo": "Decorative painted ceilings and beams by Lisa Haas Design & Paint: finishes, ornament and wood looks for homes on the Monterey Peninsula, California."
+      "seo": "Decorative painted ceilings and beams by Lisa Haas Design & Paint: finishes, ornament and wood looks for homes on the Monterey Peninsula, California.",
+      "blurb": "We can transform any old or new beams with a variety of techniques such as distressing, stain and paint layering, stenciling and more!"
     },
     {
       "slug": "fireplaces",
       "title": "Fireplaces & Oven Hoods",
       "cover": "img-5101.jpg",
       "seo": "Faux-finished fireplaces, mantels and oven hoods by Lisa Haas Design & Paint, decorative painters in Monterey, Carmel and Pebble Beach, California.",
-      "blurb": "Embellishing fireplace hood, ovenhood art"
+      "blurb": "Embellishing fireplaces and oven hoods is a great way to add accent and interest to an otherwise boring space!"
     },
     {
       "slug": "signage",
       "title": "Signage & Typography",
       "cover": "photo-1-1.jpg",
       "seo": "Hand-painted signs and lettering by Lisa Haas Design & Paint, including work for the Hog's Breath Inn and the Cypress Inn in Carmel-by-the-Sea.",
-      "blurb": "Custom signage and graphic designs, Lettering"
+      "blurb": "Custom signage and graphic designs on all sorts of projects around town. We make masks and even design logos and lettering and hand paint to your needs!"
     },
     {
       "slug": "furniture",
       "title": "Furniture",
       "cover": "img-e3881.jpg",
       "seo": "Painted and refinished furniture: decorative finishes, distressing and hand-painted designs by Lisa Haas Design & Paint on the Monterey Peninsula.",
-      "blurb": "Custom furniture, handpainted furniture, refinished furniture, faux finishes"
+      "blurb": "Custom furniture is another way of creating something special in a room. The ideas for painted furniture and finishes are endless! Let's create more cool furniture together!"
     },
     {
       "slug": "glazing",
-      "title": "Glazing",
+      "title": "Glazing/Faux",
       "seo": "Glazes and color washes that add depth and age to walls, cabinets and trim. Decorative painting by Lisa Haas Design & Paint in Monterey and Carmel, CA.",
-      "blurb": "Glazing walls, faux finishes"
+      "blurb": "Glazing walls, faux finishes, Ombre walls and the likes are a great way to add a mood to otherwise flat walls. We can make your walls look like colored plaster, lime washes, leather, or just have some nice movement and depth!"
     },
     {
       "slug": "doors",
       "title": "Doors",
       "seo": "Painted doors with wood-grain, faux finishes and hand-painted details by Lisa Haas Design & Paint for homes and businesses on the Monterey Peninsula.",
-      "blurb": "Custom door finishes, old world doors, decorative door finishes,"
+      "blurb": "Custom door finishes, old world doors, decorative door finishes, can add character and set a theme for homes. We do fabulous finishes with stain and paint!"
     },
     {
       "slug": "distressed-wood",
       "title": "Distressed Wood",
       "seo": "Distressed and aged wood finishes that make new wood look old, from weathered barn looks to antique patina. Lisa Haas Design & Paint, Monterey Peninsula.",
-      "blurb": "Old world wood finishes, Distressed wood finishes, faux finished"
+      "blurb": "Old world wood finishes and distressed wood finishes can make wonderful statement pieces and add character to any space!"
     },
     {
       "slug": "metallic",
       "title": "Metallic",
       "seo": "Metallic paint finishes in gold, silver and bronze tones for walls, ceilings, furniture and details by Lisa Haas Design & Paint, Monterey Peninsula.",
-      "blurb": "Metallic designs, Gilding, silver leaf, antique finish"
+      "blurb": "Metallic designs, Gilding, silver leaf, antique finishes are wonderful accents"
     },
     {
       "slug": "plaster",
       "title": "Plaster",
-      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint  on plaster for clients with integral plasters that have been damaged by water or patches. I also can paint directly on plaster finishes.",
+      "blurb": "I work with plasters such as Marmorino and Venetian but a lot of my work involves corrective paint on plaster for clients with integral plasters that have been damaged by water or patches. I also can paint designs directly on plaster finishes. I do not show corrective work here but trust me it's perfect and the plasterers have my number and call me all the time!",
       "seo": "Venetian and Marmorino plaster, plus corrective painting on integral plaster damaged by water or patches. Lisa Haas Design & Paint, Monterey and Carmel."
     },
     {
       "slug": "interior",
       "title": "Interior",
       "seo": "Interior painting, color consulting and decorative finishes for homes on the Monterey Peninsula by Lisa Haas Design & Paint and team.",
-      "blurb": "Faux finishes, Interior design and pain, painted floors"
+      "blurb": "As a decorative painter, designer, and color consultant, I make spaces special with paint and decorative advice and resources!"
     },
     {
       "slug": "exterior",
       "title": "Exterior Transformations",
-      "blurb": "Exterior transformations: colors, finishes and looks we have achieved.",
+      "blurb": "Exterior transformations: colors, finishes and looks we have achieved. We love all styles!",
       "seo": "Exterior painting transformations: colors, finishes and looks for homes and businesses in Monterey, Carmel, Pebble Beach and Pacific Grove."
     },
     {
       "slug": "graphics",
       "title": "Creative Arts & Fun",
-      "blurb": "Art in all media forms is our passion. Film dress, Decoupage, Tshirts, Gypsy caravan, western wagon",
+      "blurb": "Art in all media forms is our passion. Film dress, Decoupage, T-shirts, Gypsy caravan, western wagon, wedding projects, event decor! If you have an idea run it by me!",
       "seo": "Creative art and graphics by Lisa Haas: art in all media, from design and illustration to painted artwork. Monterey Peninsula, California."
     },
     {

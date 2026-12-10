@@ -201,3 +201,9 @@ Once the repo is public, Claude can read `notes.json` and the live site directly
 - Gallery pages: below 560px wide (public site only) the masonry becomes `.masonry.tight`, a 3-across square grid in Lisa's order, captions hidden (shown in the lightbox). Murals went from ~80 phone screens to ~9.
 - `.to-top` floating button on galleries with more than 12 photos.
 - `404.html` redirects old iWeb addresses (/Lisa_Haas_Design_and_paint/…, /Press_page/…) to the matching new page, else home.
+
+## 18. Canonical addresses (added 10 Dec 2026)
+- Search Console flagged "Duplicate without user-selected canonical". Every page now names its one official address with `<link rel="canonical">`.
+- Fixed pages (index, services, contact, reviews, press) have it written in the HTML; index.html points to `https://lisahaasdesign.com/`.
+- gallery.html has none in the HTML on purpose: `setCanonical()` in site.js adds `gallery.html?c=<slug>` (or `gallery.html` for the index or an unknown slug), the same form the sitemap uses. Also sets og:url. Skipped in the editor preview.
+- An empty gallery gets `<meta name="robots" content="noindex">` for visitors.
